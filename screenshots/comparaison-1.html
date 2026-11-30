@@ -15,7 +15,7 @@ th.testcol { position: sticky; width: 260px; }
 .th { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 pre { white-space: pre-wrap; font-size: 11px; margin: 8px 0 0; max-height: 420px; overflow: auto; }
 .meta { color: var(--muted); font-size: 12px; margin: 4px 0 0; font-weight: normal; }
-.error { color: var(--err); font-size: 12px; margin: 4px 0 0; }
+.todo { color: var(--err); font-size: 16px; font-weight: 700; margin: 4px 0 0; }
 h2 { font-size: 15px; margin: 0 0 6px; }
 nav { margin: 0 0 12px; font-size: 13px; }
 nav a { margin-right: 10px; }
@@ -1630,7 +1630,8 @@ const store = {
 function body(item, test, form) {
     const src = fullScreen[test] === false ? item.crop || item.src : item.src
     if (src) return '<img loading="lazy" src="' + src + '" alt="' + test + ', ' + NAMES[form] + ', ' + STATES[rowState[test]] + '">'
-    return '<p class="' + (item.failed ? 'error' : 'meta') + '">' + (item.failed ? 'capture failed: ' : '') + (item.note || 'no image') + '</p>'
+    if (item.failed) return '<p class="todo">TODO</p>'
+    return '<p class="meta">' + (item.note || 'no image') + '</p>'
 }
 function setRow(test, i) {
     rowState[test] = (i + STATES.length) % STATES.length
