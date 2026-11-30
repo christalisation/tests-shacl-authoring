@@ -1,0 +1,84 @@
+# CREATED for form-authoring tests (not part of the W3C SHACL test suite): name.ttl
+# Written by hand, in the layout of the W3C test files: shapes, then the data graph and the
+# manifest as comments (capture-screenshots.mjs reads the valid and invalid node from them).
+# Comment lines of the data graph and manifest must stay valid Turtle once the leading "# " is removed.
+# Tests sh:name (non-validating property shape characteristic) as the label of a field.
+# firstName has two names (English and French), lastName has one name without a language tag,
+# birthPlace has none: the form has to fall back on something derived from the path.
+# sh:minCount on firstName only exists to give the test an invalid node (InvalidPerson).
+#
+@prefix dash: <http://datashapes.org/dash#> .
+@prefix ex: <http://example.org/authoring-test/name#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix sht: <http://www.w3.org/ns/shacl-test#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label "Person" ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-firstName ;
+  sh:property ex:PersonShape-lastName ;
+  sh:property ex:PersonShape-birthPlace ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:name "First name"@en ;
+  sh:name "Prénom"@fr ;
+  sh:datatype xsd:string ;
+  sh:minCount 1 ;
+.
+ex:PersonShape-lastName
+  sh:path ex:lastName ;
+  sh:name "Family name" ;
+  sh:datatype xsd:string ;
+.
+ex:PersonShape-birthPlace
+  sh:path ex:birthPlace ;
+  sh:datatype xsd:string ;
+.
+# ex:ValidPerson
+#   rdf:type ex:Person ;
+#   ex:birthPlace "London" ;
+#   ex:firstName "Ada" ;
+#   ex:lastName "Lovelace" ;
+# .
+# ex:InvalidPerson
+#   rdf:type ex:Person ;
+#   ex:lastName "Turing" ;
+# .
+# <>
+#   rdf:type mf:Manifest ;
+#   mf:entries (
+#       <name>
+#     ) ;
+# .
+# <name>
+#   rdf:type sht:Validate ;
+#   rdfs:label "Test of sh:name at property shape" ;
+#   mf:action [
+#       sht:dataGraph <> ;
+#       sht:shapesGraph <> ;
+#     ] ;
+#   mf:result [
+#       rdf:type sh:ValidationReport ;
+#       sh:conforms "false"^^xsd:boolean ;
+#       sh:result [
+#           rdf:type sh:ValidationResult ;
+#           sh:focusNode ex:InvalidPerson ;
+#           sh:resultPath ex:firstName ;
+#           sh:resultSeverity sh:Violation ;
+#           sh:sourceConstraintComponent sh:MinCountConstraintComponent ;
+#           sh:sourceShape ex:PersonShape-firstName ;
+#         ] ;
+#     ] ;
+#   mf:status sht:approved ;
+# .

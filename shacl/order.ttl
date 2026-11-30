@@ -1,0 +1,88 @@
+# CREATED for form-authoring tests (not part of the W3C SHACL test suite): order.ttl
+# Written by hand, in the layout of the W3C test files: shapes, then the data graph and the
+# manifest as comments (capture-screenshots.mjs reads the valid and invalid node from them).
+# Comment lines of the data graph and manifest must stay valid Turtle once the leading "# " is removed.
+# Tests sh:order (non-validating property shape characteristic).
+# The property shapes are listed in the file as lastName, age, firstName, but their sh:order
+# values are 2, 3, 1: a form that honours sh:order shows firstName, lastName, age.
+# sh:minCount on firstName only exists to give the test an invalid node (InvalidPerson).
+#
+@prefix dash: <http://datashapes.org/dash#> .
+@prefix ex: <http://example.org/authoring-test/order#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix sht: <http://www.w3.org/ns/shacl-test#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label "Person" ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-lastName ;
+  sh:property ex:PersonShape-age ;
+  sh:property ex:PersonShape-firstName ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-lastName
+  sh:path ex:lastName ;
+  sh:name "Last name" ;
+  sh:order 2 ;
+  sh:datatype xsd:string ;
+.
+ex:PersonShape-age
+  sh:path ex:age ;
+  sh:name "Age" ;
+  sh:order 3 ;
+  sh:datatype xsd:integer ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:name "First name" ;
+  sh:order 1 ;
+  sh:datatype xsd:string ;
+  sh:minCount 1 ;
+.
+# ex:ValidPerson
+#   rdf:type ex:Person ;
+#   ex:age 36 ;
+#   ex:firstName "Ada" ;
+#   ex:lastName "Lovelace" ;
+# .
+# ex:InvalidPerson
+#   rdf:type ex:Person ;
+#   ex:age 41 ;
+#   ex:lastName "Turing" ;
+# .
+# <>
+#   rdf:type mf:Manifest ;
+#   mf:entries (
+#       <order>
+#     ) ;
+# .
+# <order>
+#   rdf:type sht:Validate ;
+#   rdfs:label "Test of sh:order at property shape" ;
+#   mf:action [
+#       sht:dataGraph <> ;
+#       sht:shapesGraph <> ;
+#     ] ;
+#   mf:result [
+#       rdf:type sh:ValidationReport ;
+#       sh:conforms "false"^^xsd:boolean ;
+#       sh:result [
+#           rdf:type sh:ValidationResult ;
+#           sh:focusNode ex:InvalidPerson ;
+#           sh:resultPath ex:firstName ;
+#           sh:resultSeverity sh:Violation ;
+#           sh:sourceConstraintComponent sh:MinCountConstraintComponent ;
+#           sh:sourceShape ex:PersonShape-firstName ;
+#         ] ;
+#     ] ;
+#   mf:status sht:approved ;
+# .

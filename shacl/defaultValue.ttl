@@ -1,0 +1,88 @@
+# CREATED for form-authoring tests (not part of the W3C SHACL test suite): defaultValue.ttl
+# Written by hand, in the layout of the W3C test files: shapes, then the data graph and the
+# manifest as comments (capture-screenshots.mjs reads the valid and invalid node from them).
+# Comment lines of the data graph and manifest must stay valid Turtle once the leading "# " is removed.
+# Tests sh:defaultValue (non-validating property shape characteristic): country has the default "BE",
+# active has the default true. A form that applies defaults should prefill them in the empty form.
+# ValidPerson already has a country ("FR"): the default must not replace an existing value.
+# ValidPerson has no value for active: whether the default is applied then is what the forms differ on.
+# sh:minCount on firstName only exists to give the test an invalid node (InvalidPerson).
+#
+@prefix dash: <http://datashapes.org/dash#> .
+@prefix ex: <http://example.org/authoring-test/defaultValue#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix sht: <http://www.w3.org/ns/shacl-test#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label "Person" ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-firstName ;
+  sh:property ex:PersonShape-country ;
+  sh:property ex:PersonShape-active ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:name "First name" ;
+  sh:datatype xsd:string ;
+  sh:minCount 1 ;
+.
+ex:PersonShape-country
+  sh:path ex:country ;
+  sh:name "Country code" ;
+  sh:datatype xsd:string ;
+  sh:maxCount 1 ;
+  sh:defaultValue "BE" ;
+.
+ex:PersonShape-active
+  sh:path ex:active ;
+  sh:name "Active" ;
+  sh:datatype xsd:boolean ;
+  sh:maxCount 1 ;
+  sh:defaultValue true ;
+.
+# ex:ValidPerson
+#   rdf:type ex:Person ;
+#   ex:country "FR" ;
+#   ex:firstName "Ada" ;
+# .
+# ex:InvalidPerson
+#   rdf:type ex:Person ;
+#   ex:country "FR" ;
+# .
+# <>
+#   rdf:type mf:Manifest ;
+#   mf:entries (
+#       <defaultValue>
+#     ) ;
+# .
+# <defaultValue>
+#   rdf:type sht:Validate ;
+#   rdfs:label "Test of sh:defaultValue at property shape" ;
+#   mf:action [
+#       sht:dataGraph <> ;
+#       sht:shapesGraph <> ;
+#     ] ;
+#   mf:result [
+#       rdf:type sh:ValidationReport ;
+#       sh:conforms "false"^^xsd:boolean ;
+#       sh:result [
+#           rdf:type sh:ValidationResult ;
+#           sh:focusNode ex:InvalidPerson ;
+#           sh:resultPath ex:firstName ;
+#           sh:resultSeverity sh:Violation ;
+#           sh:sourceConstraintComponent sh:MinCountConstraintComponent ;
+#           sh:sourceShape ex:PersonShape-firstName ;
+#         ] ;
+#     ] ;
+#   mf:status sht:approved ;
+# .

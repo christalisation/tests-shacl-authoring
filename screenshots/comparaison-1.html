@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHACL form comparison</title>
+<style>
+:root { --bg: #fff; --fg: #1f2933; --muted: #5f6b76; --line: #d7dee4; --err: #9f1d20; --accent: #1d5fa6; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15191d; --fg: #e4e8ec; --muted: #9aa5b1; --line: #34404a; --err: #ff8a8a; --accent: #7fb2ee; } }
+body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, sans-serif; }
+a { color: var(--accent); }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+th, td { border: 1px solid var(--line); padding: 8px; vertical-align: top; }
+thead th { position: sticky; top: 0; background: var(--bg); text-align: left; z-index: 1; font-weight: normal; }
+th.testcol { position: sticky; width: 260px; }
+.grip { position: absolute; top: 0; right: -4px; width: 8px; height: 100%; cursor: col-resize; z-index: 2; }
+.grip:hover, .grip.drag { background: var(--accent); opacity: .4; }
+.th { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+pre { white-space: pre-wrap; font-size: 11px; margin: 8px 0 0; max-height: 420px; overflow: auto; }
+.meta { color: var(--muted); font-size: 12px; margin: 4px 0 0; font-weight: normal; }
+.error { color: var(--err); font-size: 12px; margin: 4px 0 0; }
+h2 { font-size: 15px; margin: 0 0 6px; }
+nav { margin: 0 0 12px; font-size: 13px; }
+nav a { margin-right: 10px; }
+button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+button:hover, button.on { border-color: var(--accent); color: var(--accent); }
+button.eye { border: none; padding: 2px; line-height: 0; }
+.columns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 13px; }
+.columns button { display: inline-flex; align-items: center; gap: 4px; }
+.columns button.off { opacity: .55; text-decoration: line-through; }
+.rowstate { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+.rowstate label.full { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; cursor: pointer; }
+.cell img { display: block; width: 100%; height: auto; border: 1px solid var(--line); cursor: zoom-in; }
+dialog { width: min(1400px, 96vw); max-height: 96vh; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog .bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; font-size: 14px; }
+dialog .bar span { text-align: center; flex: 1; }
+dialog img { max-width: 100%; max-height: 82vh; display: block; margin: 0 auto; border: 1px solid var(--line); }
+dialog .links { margin-top: 8px; font-size: 12px; text-align: center; }
+table.hide-mine [data-form="mine"],
+table.hide-darmstadt [data-form="darmstadt"],
+table.hide-baseline [data-form="baseline"],
+table.hide-beeke [data-form="beeke"],
+table.hide-shaperone [data-form="shaperone"] { display: none; }
+</style></head><body>
+<h1>SHACL form comparison</h1>
+<nav><a href="#minCount-001">minCount-001</a><a href="#maxCount-001">maxCount-001</a><a href="#nodeKind-001">nodeKind-001</a><a href="#datatype-001">datatype-001</a><a href="#pattern-001">pattern-001</a><a href="#in-001">in-001</a><a href="#class-001">class-001</a><a href="#property-class-001">property-class-001</a><a href="#property-001">property-001</a><a href="#node-001">node-001</a><a href="#and-001">and-001</a><a href="#or-001">or-001</a><a href="#xone-001">xone-001</a><a href="#not-001">not-001</a><a href="#path-alternativePath-001">path-alternativePath-001</a><a href="#message-001">message-001</a><a href="#targetClass-001">targetClass-001</a><a href="#targetSubjectsOf-001">targetSubjectsOf-001</a><a href="#targetObjectsOf-001">targetObjectsOf-001</a><a href="#target-multipleTargets-001">target-multipleTargets-001</a><a href="#class-001-adapted">class-001-adapted</a><a href="#property-class-001-adapted">property-class-001-adapted</a><a href="#maxCount-001-adapted">maxCount-001-adapted</a><a href="#message-001-adapted">message-001-adapted</a><a href="#minCount-001-adapted">minCount-001-adapted</a><a href="#not-001-adapted">not-001-adapted</a><a href="#path-alternativePath-001-adapted">path-alternativePath-001-adapted</a><a href="#xone-duplacate-shapes">xone-duplacate-shapes</a><a href="#uniqueLang-001">uniqueLang-001</a><a href="#uniqueLang-002">uniqueLang-002</a><a href="#targetClassImplicit-001">targetClassImplicit-001</a><a href="#minLength-001">minLength-001</a><a href="#minInclusive-001">minInclusive-001</a><a href="#minInclusive-002">minInclusive-002</a><a href="#minInclusive-003">minInclusive-003</a><a href="#minExclusive-001">minExclusive-001</a><a href="#maxLength-001">maxLength-001</a><a href="#maxInclusive-001">maxInclusive-001</a><a href="#maxExclusive-001">maxExclusive-001</a><a href="#lessThanOrEquals-001">lessThanOrEquals-001</a><a href="#lessThan-001">lessThan-001</a><a href="#lessThan-002">lessThan-002</a><a href="#languageIn-001">languageIn-001</a><a href="#hasValue-001">hasValue-001</a><a href="#equals-001">equals-001</a><a href="#disjoint-001">disjoint-001</a><a href="#deactivated-001">deactivated-001</a><a href="#deactivated-002">deactivated-002</a><a href="#class-002">class-002</a><a href="#class-003">class-003</a><a href="#path-inversePath-001">path-inversePath-001</a><a href="#order">order</a><a href="#name">name</a><a href="#defaultValue">defaultValue</a><a href="#comment">comment</a></nav>
+<div class="columns"><span class="meta">Columns:</span><button type="button" data-toggle="mine" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>prototype</button><button type="button" data-toggle="darmstadt" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>darmstadt</button><button type="button" data-toggle="baseline" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>baseline</button><button type="button" data-toggle="beeke" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>beeke</button><button type="button" data-toggle="shaperone" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>shaperone</button></div>
+<table id="grid">
+<thead><tr><th class="testcol">Test / shapes<div class="grip" title="drag to resize"></div></th><th data-form="mine"><div class="th"><strong>prototype</strong><button type="button" class="eye" data-hide="mine" aria-label="hide column prototype" title="hide column"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<span class="meta">darmstadt-shacl-form fork (dev server)</span><br><a href="https://christalisation.github.io/darmstadt-shacl-form/" target="_blank" rel="noopener">published demo</a> <span class="meta">(built from branch main; captures made on dev5-node-or-checkboxes a34a54d)</span></th><th data-form="darmstadt"><div class="th"><strong>darmstadt</strong><button type="button" class="eye" data-hide="darmstadt" aria-label="hide column darmstadt" title="hide column"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<span class="meta">ULB-Darmstadt shacl-form (official demo)</span><br><a href="https://ulb-darmstadt.github.io/shacl-form/#try-your-own" target="_blank" rel="noopener">demo</a></th><th data-form="baseline"><div class="th"><strong>baseline</strong><button type="button" class="eye" data-hide="baseline" aria-label="hide column baseline" title="hide column"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<span class="meta">ULB-Darmstadt shacl-form at the fork start (tag thesis-baseline, e14430c, v1.10.4)</span><br><a href="https://github.com/ULB-Darmstadt/shacl-form/tree/e14430c" target="_blank" rel="noopener">source at e14430c</a> <span class="meta">(no published demo of this version)</span></th><th data-form="beeke"><div class="th"><strong>beeke</strong><button type="button" class="eye" data-hide="beeke" aria-label="hide column beeke" title="hide column"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<span class="meta">Daniel Beeke shacl-form (official demo, custom element re-used)</span><br><a href="https://shacl-form.mediaworks.global/" target="_blank" rel="noopener">demo</a></th><th data-form="shaperone"><div class="th"><strong>shaperone</strong><button type="button" class="eye" data-hide="shaperone" aria-label="hide column shaperone" title="hide column"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<span class="meta">Shaperone (official playground)</span><br><a href="https://forms.hypermedia.app/playground/" target="_blank" rel="noopener">playground</a></th></tr></thead>
+<tbody>
+<tr data-test="minCount-001">
+<td><h2 id="minCount-001">minCount-001</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="minCount-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="minCount-001" checked> full screen</label></div>
+<p class="meta shown" data-test="minCount-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/minCount-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-firstName ;
+  sh:targetClass ex:Person ;
+  sh:targetNode ex:ValidResource ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+  sh:minCount 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="minCount-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="minCount-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="minCount-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="minCount-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="minCount-001" data-form="shaperone"></div></td></tr>
+<tr data-test="maxCount-001">
+<td><h2 id="maxCount-001">maxCount-001</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="maxCount-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="maxCount-001" checked> full screen</label></div>
+<p class="meta shown" data-test="maxCount-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/maxCount-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-firstName ;
+  sh:targetClass ex:Person ;
+  sh:targetNode ex:ValidResource ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+  sh:maxCount 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="maxCount-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="maxCount-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="maxCount-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="maxCount-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="maxCount-001" data-form="shaperone"></div></td></tr>
+<tr data-test="nodeKind-001">
+<td><h2 id="nodeKind-001">nodeKind-001</h2><p class="meta">root shape: ShapeWithBlankNode</p>
+<div class="rowstate" data-test="nodeKind-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="nodeKind-001" checked> full screen</label></div>
+<p class="meta shown" data-test="nodeKind-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/nodeKind-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:MyClass
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;My class&quot; ;
+.
+ex:ShapeWithBlankNode
+  rdf:type sh:NodeShape ;
+  sh:property _:b38619 ;
+  sh:targetClass ex:MyClass ;
+.
+ex:ShapeWithBlankNodeOrIRI
+  rdf:type sh:NodeShape ;
+  sh:property _:b3078 ;
+  sh:targetClass ex:MyClass ;
+.
+ex:ShapeWithBlankNodeOrLiteral
+  rdf:type sh:NodeShape ;
+  sh:property _:b14975 ;
+  sh:targetClass ex:MyClass ;
+.
+ex:ShapeWithIRI
+  rdf:type sh:NodeShape ;
+  sh:property _:b97614 ;
+  sh:targetClass ex:MyClass ;
+.
+ex:ShapeWithIRIOrLiteral
+  rdf:type sh:NodeShape ;
+  sh:property _:b97860 ;
+  sh:targetClass ex:MyClass ;
+.
+ex:ShapeWithLiteral
+  rdf:type sh:NodeShape ;
+  sh:property _:b79526 ;
+  sh:targetClass ex:MyClass ;
+.
+ex:myProperty
+  rdf:type rdf:Property ;
+  rdfs:domain ex:MyClass ;
+  rdfs:label &quot;my property&quot; ;
+.
+_:b3078
+  sh:path ex:myProperty ;
+  sh:nodeKind sh:BlankNodeOrIRI ;
+.
+_:b14975
+  sh:path ex:myProperty ;
+  sh:nodeKind sh:BlankNodeOrLiteral ;
+.
+_:b38619
+  sh:path ex:myProperty ;
+  sh:nodeKind sh:BlankNode ;
+.
+_:b55454
+  rdf:type rdfs:Resource ;
+.
+_:b67098
+  rdf:type rdfs:Resource ;
+.
+_:b79526
+  sh:path ex:myProperty ;
+  sh:nodeKind sh:Literal ;
+.
+_:b97614
+  sh:path ex:myProperty ;
+  sh:nodeKind sh:IRI ;
+.
+_:b97860
+  sh:path ex:myProperty ;
+  sh:nodeKind sh:IRIOrLiteral ;
+.
+_:b99026
+  rdf:type rdfs:Resource ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="nodeKind-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="nodeKind-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="nodeKind-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="nodeKind-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="nodeKind-001" data-form="shaperone"></div></td></tr>
+<tr data-test="datatype-001">
+<td><h2 id="datatype-001">datatype-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="datatype-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="datatype-001" checked> full screen</label></div>
+<p class="meta shown" data-test="datatype-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/datatype-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Test shape&quot; ;
+  sh:property ex:TestShape-dateProperty ;
+  sh:property ex:TestShape-integerProperty ;
+.
+ex:TestShape-dateProperty
+  sh:path ex:dateProperty ;
+  rdfs:label &quot;date property&quot; ;
+  sh:datatype xsd:date ;
+.
+ex:TestShape-integerProperty
+  sh:path ex:integerProperty ;
+  rdfs:label &quot;integer property&quot; ;
+  sh:datatype xsd:integer ;
+.
+ex:ValidResource
+  rdf:type ex:TestShape ;
+  ex:dateProperty &quot;2014-09-01&quot;^^xsd:date ;
+  ex:integerProperty 0 ;
+  ex:integerProperty 1234 ;
+  rdfs:label &quot;Valid resource&quot; ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="datatype-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="datatype-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="datatype-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="datatype-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="datatype-001" data-form="shaperone"></div></td></tr>
+<tr data-test="pattern-001">
+<td><h2 id="pattern-001">pattern-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="pattern-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="pattern-001" checked> full screen</label></div>
+<p class="meta shown" data-test="pattern-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/pattern-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Test shape&quot; ;
+  sh:property ex:TestShape-property ;
+.
+ex:TestShape-property
+  sh:path ex:property ;
+  sh:datatype xsd:string ;
+  sh:pattern &quot;Joh&quot; ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="pattern-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="pattern-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="pattern-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="pattern-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="pattern-001" data-form="shaperone"></div></td></tr>
+<tr data-test="in-001">
+<td><h2 id="in-001">in-001</h2><p class="meta">root shape: ShapeClass</p>
+<div class="rowstate" data-test="in-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="in-001" checked> full screen</label></div>
+<p class="meta shown" data-test="in-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/in-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:ShapeClass
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  sh:property ex:ShapeClass-property ;
+.
+ex:ShapeClass-property
+  sh:path ex:property ;
+  sh:datatype xsd:string ;
+  sh:in (
+      &quot;A&quot;
+      &quot;B&quot;
+      &quot;C&quot;
+    ) ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="in-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="in-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="in-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="in-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="in-001" data-form="shaperone"></div></td></tr>
+<tr data-test="class-001">
+<td><h2 id="class-001">class-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="class-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="class-001" checked> full screen</label></div>
+<p class="meta shown" data-test="class-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/class-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:John
+  rdf:type ex:MalePerson ;
+.
+ex:MalePerson
+  rdf:type rdfs:Class ;
+  rdfs:subClassOf ex:Person ;
+.
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:Quokki
+  rdf:type ex:Animal ;
+.
+ex:Someone
+  rdf:type ex:Person ;
+.
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:class ex:Person ;
+  sh:targetNode ex:John ;
+  sh:targetNode ex:Quokki ;
+  sh:targetNode ex:Someone ;
+  sh:targetNode ex:Typeless ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="class-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="class-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="class-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="class-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="class-001" data-form="shaperone"></div></td></tr>
+<tr data-test="property-class-001">
+<td><h2 id="property-class-001">property-class-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="property-class-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="property-class-001" checked> full screen</label></div>
+<p class="meta shown" data-test="property-class-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/class-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:SubClass
+  rdf:type rdfs:Class ;
+  rdfs:subClassOf ex:SuperClass ;
+.
+ex:SubClassInstance
+  rdf:type ex:SubClass ;
+.
+ex:SuperClass
+  rdf:type rdfs:Class ;
+.
+ex:SuperClassInstance
+  rdf:type ex:SuperClass ;
+.
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape-testProperty ;
+  sh:targetNode ex:InvalidResource1 ;
+  sh:targetNode ex:ValidResource1 ;
+  sh:targetNode ex:ValidResource2 ;
+.
+ex:TestShape-testProperty
+  sh:path ex:testProperty ;
+  rdfs:label &quot;test property&quot; ;
+  sh:class ex:SuperClass ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="property-class-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="property-class-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="property-class-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="property-class-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="property-class-001" data-form="shaperone"></div></td></tr>
+<tr data-test="property-001">
+<td><h2 id="property-001">property-001</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="property-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="property-001" checked> full screen</label></div>
+<p class="meta shown" data-test="property-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/property-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Address
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Address&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Person shape&quot; ;
+  sh:property [
+      sh:path ex:address ;
+      sh:property ex:PersonShape-address-city ;
+    ] ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-address-city
+  sh:path ex:city ;
+  sh:class ex:City ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="property-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="property-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="property-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="property-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="property-001" data-form="shaperone"></div></td></tr>
+<tr data-test="node-001">
+<td><h2 id="node-001">node-001</h2><p class="meta">root shape: Issue</p>
+<div class="rowstate" data-test="node-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="node-001" checked> full screen</label></div>
+<p class="meta shown" data-test="node-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/node-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Issue
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Issue&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+  sh:property ex:Issue-assignedTo ;
+  sh:property ex:Issue-submittedBy ;
+.
+ex:Issue-assignedTo
+  sh:path ex:assignedTo ;
+  sh:class ex:Person ;
+  sh:node [
+      rdfs:comment &quot;All assignees must have an email and a last name.&quot; ;
+      sh:property [
+          sh:path ex:email ;
+          sh:maxCount 1 ;
+          sh:minCount 1 ;
+        ] ;
+      sh:property [
+          sh:path ex:lastName ;
+          sh:maxCount 1 ;
+          sh:minCount 1 ;
+        ] ;
+    ] ;
+.
+ex:Issue-submittedBy
+  sh:path ex:submittedBy ;
+  sh:class ex:Person ;
+  sh:minCount 1 ;
+.
+ex:Issue_1
+  rdf:type ex:Issue ;
+  ex:assignedTo ex:Anon ;
+  ex:submittedBy ex:Anon ;
+  rdfs:label &quot;Issue 1&quot; ;
+.
+ex:Issue_2
+  rdf:type ex:Issue ;
+  ex:assignedTo ex:JohnDoeWithEmail ;
+  ex:submittedBy ex:Anon ;
+  rdfs:label &quot;Issue 2&quot; ;
+.
+ex:JohnDoeWithEmail
+  rdf:type ex:Person ;
+  ex:email &quot;john@doe.com&quot; ;
+  ex:firstName &quot;John&quot; ;
+  ex:lastName &quot;Doe&quot; ;
+.
+ex:Person
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+  sh:property [
+      sh:path ex:email ;
+      ex:datatype xsd:string ;
+      rdfs:label &quot;email&quot; ;
+    ] ;
+  sh:property [
+      sh:path ex:firstName ;
+      rdfs:label &quot;first name&quot; ;
+      sh:datatype xsd:string ;
+      sh:maxCount 1 ;
+      sh:minCount 1 ;
+    ] ;
+  sh:property [
+      sh:path ex:lastName ;
+      rdfs:label &quot;last name&quot; ;
+      sh:datatype xsd:string ;
+    ] ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="node-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="node-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="node-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="node-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="node-001" data-form="shaperone"></div></td></tr>
+<tr data-test="and-001">
+<td><h2 id="and-001">and-001</h2><p class="meta">root shape: Rectangle</p>
+<div class="rowstate" data-test="and-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="and-001" checked> full screen</label></div>
+<p class="meta shown" data-test="and-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/and-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Rectangle
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  rdfs:subClassOf rdfs:Resource ;
+  sh:and (
+      [
+        sh:property [
+            sh:path ex:width ;
+            sh:minCount 1 ;
+          ] ;
+      ]
+      [
+        sh:property [
+            sh:path ex:height ;
+            sh:minCount 1 ;
+          ] ;
+      ]
+    ) ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="and-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="and-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="and-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="and-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="and-001" data-form="shaperone"></div></td></tr>
+<tr data-test="or-001">
+<td><h2 id="or-001">or-001</h2><p class="meta">root shape: RectangleWithArea</p>
+<div class="rowstate" data-test="or-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="or-001" checked> full screen</label></div>
+<p class="meta shown" data-test="or-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/or-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:RectangleWithArea
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  rdfs:subClassOf rdfs:Resource ;
+  sh:or (
+      [
+        sh:property [
+            sh:path ex:height ;
+            sh:minCount 1 ;
+          ] ;
+        sh:property [
+            sh:path ex:width ;
+            sh:minCount 1 ;
+          ] ;
+      ]
+      [
+        sh:property [
+            sh:path ex:area ;
+            sh:minCount 1 ;
+          ] ;
+      ]
+    ) ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="or-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="or-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="or-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="or-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="or-001" data-form="shaperone"></div></td></tr>
+<tr data-test="xone-001">
+<td><h2 id="xone-001">xone-001</h2><p class="meta">root shape: XoneConstraintExampleShape</p>
+<div class="rowstate" data-test="xone-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="xone-001" checked> full screen</label></div>
+<p class="meta shown" data-test="xone-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/xone-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:XoneConstraintExampleShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Person ;
+  sh:xone (
+      [
+        sh:property [
+            sh:path ex:fullName ;
+            sh:minCount 1 ;
+          ] ;
+      ]
+      [
+        sh:property [
+            sh:path ex:firstName ;
+            sh:minCount 1 ;
+          ] ;
+        sh:property [
+            sh:path ex:lastName ;
+            sh:minCount 1 ;
+          ] ;
+      ]
+    ) ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="xone-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="xone-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="xone-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="xone-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="xone-001" data-form="shaperone"></div></td></tr>
+<tr data-test="not-001">
+<td><h2 id="not-001">not-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="not-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="not-001" checked> full screen</label></div>
+<p class="meta shown" data-test="not-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/not-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Test shape&quot; ;
+  sh:property ex:TestShape-property ;
+  sh:targetNode ex:InvalidResource1 ;
+  sh:targetNode ex:ValidResource1 ;
+  sh:targetNode ex:ValidResource2 ;
+.
+ex:TestShape-property
+  sh:path ex:property ;
+  sh:not [
+      sh:datatype xsd:integer ;
+    ] ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="not-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="not-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="not-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="not-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="not-001" data-form="shaperone"></div></td></tr>
+<tr data-test="path-alternativePath-001">
+<td><h2 id="path-alternativePath-001">path-alternativePath-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="path-alternativePath-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="path-alternativePath-001" checked> full screen</label></div>
+<p class="meta shown" data-test="path-alternativePath-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/path/path-alternative-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:PropertyShape ;
+  sh:path [
+      sh:alternativePath (
+          ex:property1
+          ex:property2
+        ) ;
+    ] ;
+  sh:minCount 2 ;
+  sh:targetNode ex:InvalidResource1 ;
+  sh:targetNode ex:InvalidResource2 ;
+  sh:targetNode ex:ValidResource1 ;
+  sh:targetNode ex:ValidResource2 ;
+  sh:targetNode ex:ValidResource3 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="path-alternativePath-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="path-alternativePath-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="path-alternativePath-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="path-alternativePath-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="path-alternativePath-001" data-form="shaperone"></div></td></tr>
+<tr data-test="message-001">
+<td><h2 id="message-001">message-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="message-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="message-001" checked> full screen</label></div>
+<p class="meta shown" data-test="message-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/misc/message-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:datatype xsd:integer ;
+  sh:message &quot;Test message&quot;@en ;
+  sh:targetNode ex:InvalidNode ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="message-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="message-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="message-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="message-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="message-001" data-form="shaperone"></div></td></tr>
+<tr data-test="targetClass-001">
+<td><h2 id="targetClass-001">targetClass-001</h2><p class="meta">root shape: MyShape</p>
+<div class="rowstate" data-test="targetClass-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="targetClass-001" checked> full screen</label></div>
+<p class="meta shown" data-test="targetClass-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/targets/targetClass-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:MyClass
+  rdf:type rdfs:Class ;
+.
+ex:MyShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:MyShape-myProperty ;
+  sh:targetClass ex:MyClass ;
+.
+ex:MyShape-myProperty
+  sh:path ex:myProperty ;
+  sh:maxCount 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="targetClass-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="targetClass-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="targetClass-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="targetClass-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="targetClass-001" data-form="shaperone"></div></td></tr>
+<tr data-test="targetSubjectsOf-001">
+<td><h2 id="targetSubjectsOf-001">targetSubjectsOf-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="targetSubjectsOf-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="targetSubjectsOf-001" checked> full screen</label></div>
+<p class="meta shown" data-test="targetSubjectsOf-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/targets/targetSubjectsOf-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:MyClass
+  rdf:type rdfs:Class ;
+.
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape-myProperty ;
+  sh:targetSubjectsOf ex:myProperty ;
+.
+ex:TestShape-myProperty
+  rdf:type sh:PropertyShape ;
+  sh:path ex:myProperty ;
+  sh:maxCount 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="targetSubjectsOf-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="targetSubjectsOf-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="targetSubjectsOf-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="targetSubjectsOf-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="targetSubjectsOf-001" data-form="shaperone"></div></td></tr>
+<tr data-test="targetObjectsOf-001">
+<td><h2 id="targetObjectsOf-001">targetObjectsOf-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="targetObjectsOf-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="targetObjectsOf-001" checked> full screen</label></div>
+<p class="meta shown" data-test="targetObjectsOf-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/targets/targetObjectsOf-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Test shape&quot; ;
+  sh:datatype xsd:integer ;
+  sh:targetObjectsOf ex:testProperty ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="targetObjectsOf-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="targetObjectsOf-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="targetObjectsOf-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="targetObjectsOf-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="targetObjectsOf-001" data-form="shaperone"></div></td></tr>
+<tr data-test="target-multipleTargets-001">
+<td><h2 id="target-multipleTargets-001">target-multipleTargets-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="target-multipleTargets-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="target-multipleTargets-001" checked> full screen</label></div>
+<p class="meta shown" data-test="target-multipleTargets-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/targets/multipleTargets-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Test shape&quot; ;
+  sh:in (
+      ex:ValidResource1
+      ex:ValidResource2
+    ) ;
+  sh:targetSubjectsOf ex:property1 ;
+  sh:targetSubjectsOf ex:property2 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="target-multipleTargets-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="target-multipleTargets-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="target-multipleTargets-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="target-multipleTargets-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="target-multipleTargets-001" data-form="shaperone"></div></td></tr>
+<tr data-test="class-001-adapted">
+<td><h2 id="class-001-adapted">class-001-adapted</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="class-001-adapted"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="class-001-adapted" checked> full screen</label></div>
+<p class="meta shown" data-test="class-001-adapted"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/class-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:John
+  rdf:type ex:MalePerson ;
+.
+ex:MalePerson
+  rdf:type rdfs:Class ;
+  rdfs:subClassOf ex:Person ;
+.
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:Quokki
+  rdf:type ex:Animal ;
+.
+ex:Someone
+  rdf:type ex:Person ;
+.
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:class ex:Person ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="class-001-adapted" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="class-001-adapted" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="class-001-adapted" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="class-001-adapted" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="class-001-adapted" data-form="shaperone"></div></td></tr>
+<tr data-test="property-class-001-adapted">
+<td><h2 id="property-class-001-adapted">property-class-001-adapted</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="property-class-001-adapted"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="property-class-001-adapted" checked> full screen</label></div>
+<p class="meta shown" data-test="property-class-001-adapted"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/class-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:SubClass
+  rdf:type rdfs:Class ;
+  rdfs:subClassOf ex:SuperClass ;
+.
+ex:SubClassInstance
+  rdf:type ex:SubClass ;
+.
+ex:SuperClass
+  rdf:type rdfs:Class ;
+.
+ex:SuperClassInstance
+  rdf:type ex:SuperClass ;
+.
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape-testProperty ;
+.
+ex:TestShape-testProperty
+  sh:path ex:testProperty ;
+  rdfs:label &quot;test property&quot; ;
+  sh:class ex:SuperClass ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="property-class-001-adapted" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="property-class-001-adapted" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="property-class-001-adapted" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="property-class-001-adapted" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="property-class-001-adapted" data-form="shaperone"></div></td></tr>
+<tr data-test="maxCount-001-adapted">
+<td><h2 id="maxCount-001-adapted">maxCount-001-adapted</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="maxCount-001-adapted"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="maxCount-001-adapted" checked> full screen</label></div>
+<p class="meta shown" data-test="maxCount-001-adapted"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/maxCount-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-firstName ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+  sh:maxCount 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="maxCount-001-adapted" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="maxCount-001-adapted" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="maxCount-001-adapted" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="maxCount-001-adapted" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="maxCount-001-adapted" data-form="shaperone"></div></td></tr>
+<tr data-test="message-001-adapted">
+<td><h2 id="message-001-adapted">message-001-adapted</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="message-001-adapted"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="message-001-adapted" checked> full screen</label></div>
+<p class="meta shown" data-test="message-001-adapted"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/misc/message-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:datatype xsd:integer ;
+  sh:message &quot;Test message&quot;@en ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="message-001-adapted" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="message-001-adapted" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="message-001-adapted" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="message-001-adapted" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="message-001-adapted" data-form="shaperone"></div></td></tr>
+<tr data-test="minCount-001-adapted">
+<td><h2 id="minCount-001-adapted">minCount-001-adapted</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="minCount-001-adapted"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="minCount-001-adapted" checked> full screen</label></div>
+<p class="meta shown" data-test="minCount-001-adapted"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/minCount-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-firstName ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+  sh:minCount 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="minCount-001-adapted" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="minCount-001-adapted" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="minCount-001-adapted" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="minCount-001-adapted" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="minCount-001-adapted" data-form="shaperone"></div></td></tr>
+<tr data-test="not-001-adapted">
+<td><h2 id="not-001-adapted">not-001-adapted</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="not-001-adapted"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="not-001-adapted" checked> full screen</label></div>
+<p class="meta shown" data-test="not-001-adapted"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/not-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Test shape&quot; ;
+  sh:property ex:TestShape-property ;
+.
+ex:TestShape-property
+  sh:path ex:property ;
+  sh:not [
+      sh:datatype xsd:integer ;
+    ] ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="not-001-adapted" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="not-001-adapted" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="not-001-adapted" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="not-001-adapted" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="not-001-adapted" data-form="shaperone"></div></td></tr>
+<tr data-test="path-alternativePath-001-adapted">
+<td><h2 id="path-alternativePath-001-adapted">path-alternativePath-001-adapted</h2><p class="meta">root shape: TestShapeNodeShape</p>
+<div class="rowstate" data-test="path-alternativePath-001-adapted"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="path-alternativePath-001-adapted" checked> full screen</label></div>
+<p class="meta shown" data-test="path-alternativePath-001-adapted"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/path/path-alternative-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShapeNodeShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape ;
+.
+ex:TestShape
+  rdf:type sh:PropertyShape ;
+  sh:path [
+      sh:alternativePath (
+          ex:property1
+          ex:property2
+        ) ;
+    ] ;
+  sh:minCount 2 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="path-alternativePath-001-adapted" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="path-alternativePath-001-adapted" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="path-alternativePath-001-adapted" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="path-alternativePath-001-adapted" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="path-alternativePath-001-adapted" data-form="shaperone"></div></td></tr>
+<tr data-test="xone-duplacate-shapes">
+<td><h2 id="xone-duplacate-shapes">xone-duplacate-shapes</h2><p class="meta">root shape: s1</p>
+<div class="rowstate" data-test="xone-duplacate-shapes"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="xone-duplacate-shapes" checked> full screen</label></div>
+<p class="meta shown" data-test="xone-duplacate-shapes"></p>
+<pre>@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix ex: &lt;http://example.org/shacl-test/&gt; .
+
+ex:s1 a sh:NodeShape ;
+  sh:targetClass ex:C1 ;
+  sh:xone ( ex:s2 ex:s2 ) .
+ex:s2 sh:class ex:C2 .</pre></td><td data-form="mine"><div class="cell" data-test="xone-duplacate-shapes" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="xone-duplacate-shapes" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="xone-duplacate-shapes" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="xone-duplacate-shapes" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="xone-duplacate-shapes" data-form="shaperone"></div></td></tr>
+<tr data-test="uniqueLang-001">
+<td><h2 id="uniqueLang-001">uniqueLang-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="uniqueLang-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="uniqueLang-001" checked> full screen</label></div>
+<p class="meta shown" data-test="uniqueLang-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/uniqueLang-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Test shape&quot; ;
+  sh:property ex:TestShape-testProperty ;
+.
+ex:TestShape-testProperty
+  sh:path ex:testProperty ;
+  rdfs:label &quot;test property&quot; ;
+  sh:uniqueLang &quot;true&quot;^^xsd:boolean ;
+.
+ex:ValidInstance1
+  rdf:type ex:TestShape ;
+  ex:testProperty &quot;Me&quot; ;
+  ex:testProperty &quot;Me&quot;@en ;
+  ex:testProperty &quot;Moi&quot;@fr ;
+  ex:testProperty &quot;Myself&quot; ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="uniqueLang-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="uniqueLang-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="uniqueLang-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="uniqueLang-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="uniqueLang-001" data-form="shaperone"></div></td></tr>
+<tr data-test="uniqueLang-002">
+<td><h2 id="uniqueLang-002">uniqueLang-002</h2><p class="meta">root shape: s1</p>
+<div class="rowstate" data-test="uniqueLang-002"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="uniqueLang-002" checked> full screen</label></div>
+<p class="meta shown" data-test="uniqueLang-002"></p>
+<pre>@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix ex: &lt;http://example.org/shacl-test/&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:s1 a sh:PropertyShape ;
+  sh:targetNode ex:i ;
+  sh:path ex:message ;
+  sh:uniqueLang &quot;1&quot;^^xsd:boolean .</pre></td><td data-form="mine"><div class="cell" data-test="uniqueLang-002" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="uniqueLang-002" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="uniqueLang-002" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="uniqueLang-002" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="uniqueLang-002" data-form="shaperone"></div></td></tr>
+<tr data-test="targetClassImplicit-001">
+<td><h2 id="targetClassImplicit-001">targetClassImplicit-001</h2><p class="meta">root shape: SuperClass</p>
+<div class="rowstate" data-test="targetClassImplicit-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="targetClassImplicit-001" checked> full screen</label></div>
+<p class="meta shown" data-test="targetClassImplicit-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/targets/targetClassImplicit-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:SubClass
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Sub class&quot; ;
+  rdfs:subClassOf ex:SuperClass ;
+.
+ex:SuperClass
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Super class&quot; ;
+  sh:in (
+      ex:ValidInstance
+    ) ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="targetClassImplicit-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="targetClassImplicit-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="targetClassImplicit-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="targetClassImplicit-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="targetClassImplicit-001" data-form="shaperone"></div></td></tr>
+<tr data-test="minLength-001">
+<td><h2 id="minLength-001">minLength-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="minLength-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="minLength-001" checked> full screen</label></div>
+<p class="meta shown" data-test="minLength-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/minLength-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:minLength 4 ;
+  sh:targetClass ex:TestClass ;
+  sh:targetNode &lt;a:b&gt; ;
+  sh:targetNode ex:John ;
+  sh:targetNode 123 ;
+  sh:targetNode 1234 ;
+  sh:targetNode 12345 ;
+  sh:targetNode &quot;2017-03-29&quot;^^xsd:date ;
+  sh:targetNode &quot;Hel&quot; ;
+  sh:targetNode &quot;Hell&quot; ;
+  sh:targetNode &quot;Hell&quot;@en ;
+  sh:targetNode &quot;Hello&quot; ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="minLength-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="minLength-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="minLength-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="minLength-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="minLength-001" data-form="shaperone"></div></td></tr>
+<tr data-test="minInclusive-001">
+<td><h2 id="minInclusive-001">minInclusive-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="minInclusive-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="minInclusive-001" checked> full screen</label></div>
+<p class="meta shown" data-test="minInclusive-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/minInclusive-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:minInclusive 8 ;
+  sh:targetNode 7 ;
+  sh:targetNode 8 ;
+  sh:targetNode 9 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="minInclusive-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="minInclusive-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="minInclusive-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="minInclusive-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="minInclusive-001" data-form="shaperone"></div></td></tr>
+<tr data-test="minInclusive-002">
+<td><h2 id="minInclusive-002">minInclusive-002</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="minInclusive-002"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="minInclusive-002" checked> full screen</label></div>
+<p class="meta shown" data-test="minInclusive-002"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/minInclusive-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape a sh:NodeShape ;
+  sh:minInclusive &quot;2002-10-10T12:00:00-05:00&quot;^^xsd:dateTime ;
+  sh:targetNode &quot;2002-10-10T12:00:00-05:00&quot;^^xsd:dateTime ;
+  sh:targetNode &quot;2002-10-10T12:00:01-05:00&quot;^^xsd:dateTime ;
+  sh:targetNode &quot;2002-10-09T12:00:00-05:00&quot;^^xsd:dateTime ;
+  sh:targetNode &quot;2002-10-10T12:00:00&quot;^^xsd:dateTime ;
+  sh:targetNode ex:TestShape ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="minInclusive-002" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="minInclusive-002" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="minInclusive-002" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="minInclusive-002" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="minInclusive-002" data-form="shaperone"></div></td></tr>
+<tr data-test="minInclusive-003">
+<td><h2 id="minInclusive-003">minInclusive-003</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="minInclusive-003"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="minInclusive-003" checked> full screen</label></div>
+<p class="meta shown" data-test="minInclusive-003"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/minInclusive-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:minInclusive &quot;2002-10-10T12:00:00&quot;^^xsd:dateTime ;
+  sh:targetNode &quot;2002-10-10T12:00:00-05:00&quot;^^xsd:dateTime ;
+  sh:targetNode &quot;2002-10-10T12:00:01-05:00&quot;^^xsd:dateTime ;
+  sh:targetNode &quot;2002-10-09T12:00:00-05:00&quot;^^xsd:dateTime ;
+  sh:targetNode &quot;2002-10-10T12:00:00&quot;^^xsd:dateTime ;
+  sh:targetNode ex:TestShape ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="minInclusive-003" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="minInclusive-003" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="minInclusive-003" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="minInclusive-003" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="minInclusive-003" data-form="shaperone"></div></td></tr>
+<tr data-test="minExclusive-001">
+<td><h2 id="minExclusive-001">minExclusive-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="minExclusive-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="minExclusive-001" checked> full screen</label></div>
+<p class="meta shown" data-test="minExclusive-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/minExclusive-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:minExclusive 4 ;
+  sh:targetClass ex:TestClass ;
+  sh:targetNode ex:John ;
+  sh:targetNode 3.9 ;
+  sh:targetNode 4 ;
+  sh:targetNode 4.0 ;
+  sh:targetNode 4.1 ;
+  sh:targetNode &quot;Hello&quot; ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="minExclusive-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="minExclusive-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="minExclusive-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="minExclusive-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="minExclusive-001" data-form="shaperone"></div></td></tr>
+<tr data-test="maxLength-001">
+<td><h2 id="maxLength-001">maxLength-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="maxLength-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="maxLength-001" checked> full screen</label></div>
+<p class="meta shown" data-test="maxLength-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/maxLength-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:maxLength 4 ;
+  sh:targetClass ex:TestClass ;
+  sh:targetNode &lt;a:b&gt; ;
+  sh:targetNode ex:John ;
+  sh:targetNode 123 ;
+  sh:targetNode 1234 ;
+  sh:targetNode 12345 ;
+  sh:targetNode &quot;2017-03-29&quot;^^xsd:date ;
+  sh:targetNode &quot;Hel&quot; ;
+  sh:targetNode &quot;Hell&quot; ;
+  sh:targetNode &quot;Hell&quot;@en ;
+  sh:targetNode &quot;Hello&quot; ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="maxLength-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="maxLength-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="maxLength-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="maxLength-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="maxLength-001" data-form="shaperone"></div></td></tr>
+<tr data-test="maxInclusive-001">
+<td><h2 id="maxInclusive-001">maxInclusive-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="maxInclusive-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="maxInclusive-001" checked> full screen</label></div>
+<p class="meta shown" data-test="maxInclusive-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/maxInclusive-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape-property ;
+  sh:targetNode ex:InvalidResource1 ;
+  sh:targetNode ex:InvalidResource2 ;
+  sh:targetNode ex:ValidResource1 ;
+  sh:targetNode ex:ValidResource2 ;
+.
+ex:TestShape-property
+  sh:path ex:property ;
+  sh:maxInclusive 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="maxInclusive-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="maxInclusive-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="maxInclusive-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="maxInclusive-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="maxInclusive-001" data-form="shaperone"></div></td></tr>
+<tr data-test="maxExclusive-001">
+<td><h2 id="maxExclusive-001">maxExclusive-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="maxExclusive-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="maxExclusive-001" checked> full screen</label></div>
+<p class="meta shown" data-test="maxExclusive-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/maxExclusive-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape-property ;
+  sh:targetNode ex:InvalidResource1 ;
+  sh:targetNode ex:InvalidResource2 ;
+  sh:targetNode ex:InvalidResource3 ;
+  sh:targetNode ex:ValidResource1 ;
+  sh:targetNode ex:ValidResource2 ;
+.
+ex:TestShape-property
+  sh:path ex:property ;
+  sh:maxExclusive 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="maxExclusive-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="maxExclusive-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="maxExclusive-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="maxExclusive-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="maxExclusive-001" data-form="shaperone"></div></td></tr>
+<tr data-test="lessThanOrEquals-001">
+<td><h2 id="lessThanOrEquals-001">lessThanOrEquals-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="lessThanOrEquals-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="lessThanOrEquals-001" checked> full screen</label></div>
+<p class="meta shown" data-test="lessThanOrEquals-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/lessThanOrEquals-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape-property1 ;
+  sh:targetNode ex:InvalidResource1 ;
+  sh:targetNode ex:InvalidResource2 ;
+  sh:targetNode ex:ValidResource1 ;
+  sh:targetNode ex:ValidResource2 ;
+  sh:targetNode ex:ValidResource3 ;
+.
+ex:TestShape-property1
+  sh:path ex:property1 ;
+  sh:lessThanOrEquals ex:property2 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="lessThanOrEquals-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="lessThanOrEquals-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="lessThanOrEquals-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="lessThanOrEquals-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="lessThanOrEquals-001" data-form="shaperone"></div></td></tr>
+<tr data-test="lessThan-001">
+<td><h2 id="lessThan-001">lessThan-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="lessThan-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="lessThan-001" checked> full screen</label></div>
+<p class="meta shown" data-test="lessThan-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/lessThan-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape-property1 ;
+  sh:targetNode ex:InvalidResource1 ;
+  sh:targetNode ex:InvalidResource2 ;
+  sh:targetNode ex:InvalidResource3 ;
+  sh:targetNode ex:ValidResource1 ;
+  sh:targetNode ex:ValidResource2 ;
+.
+ex:TestShape-property1
+  sh:path ex:property1 ;
+  sh:lessThan ex:property2 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="lessThan-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="lessThan-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="lessThan-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="lessThan-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="lessThan-001" data-form="shaperone"></div></td></tr>
+<tr data-test="lessThan-002">
+<td><h2 id="lessThan-002">lessThan-002</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="lessThan-002"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="lessThan-002" checked> full screen</label></div>
+<p class="meta shown" data-test="lessThan-002"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/lessThan-002.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Test shape&quot; ;
+  sh:property ex:TestShape-first ;
+  sh:targetNode ex:InvalidInstance1 ;
+.
+ex:TestShape-first
+  sh:path ex:first ;
+  sh:lessThan ex:second ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="lessThan-002" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="lessThan-002" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="lessThan-002" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="lessThan-002" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="lessThan-002" data-form="shaperone"></div></td></tr>
+<tr data-test="languageIn-001">
+<td><h2 id="languageIn-001">languageIn-001</h2><p class="meta">root shape: NewZealandLanguagesShape</p>
+<div class="rowstate" data-test="languageIn-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="languageIn-001" checked> full screen</label></div>
+<p class="meta shown" data-test="languageIn-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/languageIn-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:NewZealandLanguagesShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:NewZealandLanguagesShape-prefLabel ;
+  sh:targetNode ex:Berg ;
+  sh:targetNode ex:Mountain ;
+.
+ex:NewZealandLanguagesShape-prefLabel
+  sh:path ex:prefLabel ;
+  sh:languageIn (
+      &quot;en&quot;
+      &quot;mi&quot;
+    ) ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="languageIn-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="languageIn-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="languageIn-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="languageIn-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="languageIn-001" data-form="shaperone"></div></td></tr>
+<tr data-test="hasValue-001">
+<td><h2 id="hasValue-001">hasValue-001</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="hasValue-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="hasValue-001" checked> full screen</label></div>
+<p class="meta shown" data-test="hasValue-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/hasValue-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Person shape&quot; ;
+  sh:property ex:PersonShape-gender ;
+  sh:targetClass ex:MalePerson ;
+.
+ex:PersonShape-gender
+  sh:path ex:gender ;
+  rdfs:label &quot;gender&quot; ;
+  sh:datatype xsd:string ;
+  sh:hasValue &quot;male&quot; ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="hasValue-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="hasValue-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="hasValue-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="hasValue-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="hasValue-001" data-form="shaperone"></div></td></tr>
+<tr data-test="equals-001">
+<td><h2 id="equals-001">equals-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="equals-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="equals-001" checked> full screen</label></div>
+<p class="meta shown" data-test="equals-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/equals-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape-property1 ;
+  sh:targetNode ex:InvalidResource1 ;
+  sh:targetNode ex:InvalidResource2 ;
+  sh:targetNode ex:InvalidResource3 ;
+  sh:targetNode ex:InvalidResource4 ;
+  sh:targetNode ex:ValidResource1 ;
+  sh:targetNode ex:ValidResource2 ;
+.
+ex:TestShape-property1
+  sh:path ex:property1 ;
+  sh:equals ex:property2 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="equals-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="equals-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="equals-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="equals-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="equals-001" data-form="shaperone"></div></td></tr>
+<tr data-test="disjoint-001">
+<td><h2 id="disjoint-001">disjoint-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="disjoint-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="disjoint-001" checked> full screen</label></div>
+<p class="meta shown" data-test="disjoint-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/property/disjoint-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:TestShape-property1 ;
+  sh:targetNode ex:InvalidResource1 ;
+  sh:targetNode ex:InvalidResource2 ;
+  sh:targetNode ex:ValidResource1 ;
+  sh:targetNode ex:ValidResource2 ;
+.
+ex:TestShape-property1
+  sh:path ex:property1 ;
+  sh:disjoint ex:property2 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="disjoint-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="disjoint-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="disjoint-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="disjoint-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="disjoint-001" data-form="shaperone"></div></td></tr>
+<tr data-test="deactivated-001">
+<td><h2 id="deactivated-001">deactivated-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="deactivated-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="deactivated-001" checked> full screen</label></div>
+<p class="meta shown" data-test="deactivated-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/misc/deactivated-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:datatype xsd:boolean ;
+  sh:deactivated &quot;true&quot;^^xsd:boolean ;
+  sh:property ex:TestShape2 ;
+  sh:targetNode ex:InvalidResource ;
+.
+ex:TestShape2
+  rdf:type sh:PropertyShape ;
+  sh:path ex:property ;
+  sh:minCount 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="deactivated-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="deactivated-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="deactivated-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="deactivated-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="deactivated-001" data-form="shaperone"></div></td></tr>
+<tr data-test="deactivated-002">
+<td><h2 id="deactivated-002">deactivated-002</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="deactivated-002"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="deactivated-002" checked> full screen</label></div>
+<p class="meta shown" data-test="deactivated-002"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/misc/deactivated-002.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:datatype xsd:boolean ;
+  sh:deactivated &quot;false&quot;^^xsd:boolean ;
+  sh:targetNode 32 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="deactivated-002" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="deactivated-002" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="deactivated-002" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="deactivated-002" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="deactivated-002" data-form="shaperone"></div></td></tr>
+<tr data-test="class-002">
+<td><h2 id="class-002">class-002</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="class-002"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="class-002" checked> full screen</label></div>
+<p class="meta shown" data-test="class-002"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/class-002.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:NamedInstance
+  rdf:type ex:TestClass ;
+.
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:class ex:TestClass ;
+  sh:targetClass ex:BNodeClass ;
+  sh:targetNode ex:NamedInstance ;
+  sh:targetNode &quot;String&quot; ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="class-002" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="class-002" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="class-002" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="class-002" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="class-002" data-form="shaperone"></div></td></tr>
+<tr data-test="class-003">
+<td><h2 id="class-003">class-003</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="class-003"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="class-003" checked> full screen</label></div>
+<p class="meta shown" data-test="class-003"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/node/class-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:John	# not Animal
+  rdf:type ex:MalePerson ;
+.
+ex:Joe # OK
+  rdf:type ex:MalePerson ;
+  rdf:type ex:Animal ;
+.
+ex:MalePerson
+  rdf:type rdfs:Class ;
+  rdfs:subClassOf ex:Person ;
+.
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:Quokki # not Person
+  rdf:type ex:Animal ;
+.
+ex:Quokkip # not Animal
+  rdf:type ex:Person ;
+.
+ex:Someone # OK
+  rdf:type ex:Person ;
+  rdf:type ex:Animal ;
+.
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  sh:class ex:Person ;
+  sh:class ex:Animal ;
+  sh:targetClass ex:MalePerson ;
+  sh:targetNode ex:John ;
+  sh:targetNode ex:Quokki ;
+  sh:targetNode ex:Quokkip ;
+  sh:targetNode ex:Someone ;
+  sh:targetNode ex:Typeless ; # not Animal, not Person
+.</pre></td><td data-form="mine"><div class="cell" data-test="class-003" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="class-003" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="class-003" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="class-003" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="class-003" data-form="shaperone"></div></td></tr>
+<tr data-test="path-inversePath-001">
+<td><h2 id="path-inversePath-001">path-inversePath-001</h2><p class="meta">root shape: TestShape</p>
+<div class="rowstate" data-test="path-inversePath-001"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="path-inversePath-001" checked> full screen</label></div>
+<p class="meta shown" data-test="path-inversePath-001"></p>
+<pre>@prefix ex: &lt;http://datashapes.org/sh/tests/core/path/path-inverse-001.test#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:TestShape
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Test shape&quot; ;
+  sh:property ex:TestShape-P ;
+  sh:targetClass ex:Person ;
+.
+ex:TestShape-P
+  rdf:type sh:PropertyShape ;
+  sh:path [
+      sh:inversePath ex:child ;
+    ] ;
+  sh:maxCount 2 ;
+  sh:minCount 2 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="path-inversePath-001" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="path-inversePath-001" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="path-inversePath-001" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="path-inversePath-001" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="path-inversePath-001" data-form="shaperone"></div></td></tr>
+<tr data-test="order">
+<td><h2 id="order">order</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="order"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="order" checked> full screen</label></div>
+<p class="meta shown" data-test="order"></p>
+<pre>@prefix ex: &lt;http://example.org/authoring-test/order#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-lastName ;
+  sh:property ex:PersonShape-age ;
+  sh:property ex:PersonShape-firstName ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-lastName
+  sh:path ex:lastName ;
+  sh:name &quot;Last name&quot; ;
+  sh:order 2 ;
+  sh:datatype xsd:string ;
+.
+ex:PersonShape-age
+  sh:path ex:age ;
+  sh:name &quot;Age&quot; ;
+  sh:order 3 ;
+  sh:datatype xsd:integer ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:name &quot;First name&quot; ;
+  sh:order 1 ;
+  sh:datatype xsd:string ;
+  sh:minCount 1 ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="order" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="order" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="order" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="order" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="order" data-form="shaperone"></div></td></tr>
+<tr data-test="name">
+<td><h2 id="name">name</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="name"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="name" checked> full screen</label></div>
+<p class="meta shown" data-test="name"></p>
+<pre>@prefix ex: &lt;http://example.org/authoring-test/name#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-firstName ;
+  sh:property ex:PersonShape-lastName ;
+  sh:property ex:PersonShape-birthPlace ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:name &quot;First name&quot;@en ;
+  sh:name &quot;Prénom&quot;@fr ;
+  sh:datatype xsd:string ;
+  sh:minCount 1 ;
+.
+ex:PersonShape-lastName
+  sh:path ex:lastName ;
+  sh:name &quot;Family name&quot; ;
+  sh:datatype xsd:string ;
+.
+ex:PersonShape-birthPlace
+  sh:path ex:birthPlace ;
+  sh:datatype xsd:string ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="name" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="name" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="name" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="name" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="name" data-form="shaperone"></div></td></tr>
+<tr data-test="defaultValue">
+<td><h2 id="defaultValue">defaultValue</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="defaultValue"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="defaultValue" checked> full screen</label></div>
+<p class="meta shown" data-test="defaultValue"></p>
+<pre>@prefix ex: &lt;http://example.org/authoring-test/defaultValue#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:property ex:PersonShape-firstName ;
+  sh:property ex:PersonShape-country ;
+  sh:property ex:PersonShape-active ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:name &quot;First name&quot; ;
+  sh:datatype xsd:string ;
+  sh:minCount 1 ;
+.
+ex:PersonShape-country
+  sh:path ex:country ;
+  sh:name &quot;Country code&quot; ;
+  sh:datatype xsd:string ;
+  sh:maxCount 1 ;
+  sh:defaultValue &quot;BE&quot; ;
+.
+ex:PersonShape-active
+  sh:path ex:active ;
+  sh:name &quot;Active&quot; ;
+  sh:datatype xsd:boolean ;
+  sh:maxCount 1 ;
+  sh:defaultValue true ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="defaultValue" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="defaultValue" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="defaultValue" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="defaultValue" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="defaultValue" data-form="shaperone"></div></td></tr>
+<tr data-test="comment">
+<td><h2 id="comment">comment</h2><p class="meta">root shape: PersonShape</p>
+<div class="rowstate" data-test="comment"><button type="button" data-state="empty">empty form</button><button type="button" data-state="valid">valid node</button><button type="button" data-state="invalid">invalid node</button>
+<label class="full"><input type="checkbox" data-full="comment" checked> full screen</label></div>
+<p class="meta shown" data-test="comment"></p>
+<pre>@prefix ex: &lt;http://example.org/authoring-test/comment#&gt; .
+@prefix rdf: &lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+ex:Person
+  rdf:type rdfs:Class ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:subClassOf rdfs:Resource ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  rdfs:label &quot;Person&quot; ;
+  rdfs:comment &quot;A natural person described by a first name and a last name.&quot;@en ;
+  rdfs:comment &quot;Une personne physique décrite par un prénom et un nom.&quot;@fr ;
+  sh:property ex:PersonShape-firstName ;
+  sh:property ex:PersonShape-lastName ;
+  sh:targetClass ex:Person ;
+.
+ex:PersonShape-firstName
+  sh:path ex:firstName ;
+  sh:name &quot;First name&quot; ;
+  sh:datatype xsd:string ;
+  sh:minCount 1 ;
+.
+ex:PersonShape-lastName
+  sh:path ex:lastName ;
+  sh:name &quot;Last name&quot; ;
+  sh:datatype xsd:string ;
+.</pre></td><td data-form="mine"><div class="cell" data-test="comment" data-form="mine"></div></td><td data-form="darmstadt"><div class="cell" data-test="comment" data-form="darmstadt"></div></td><td data-form="baseline"><div class="cell" data-test="comment" data-form="baseline"></div></td><td data-form="beeke"><div class="cell" data-test="comment" data-form="beeke"></div></td><td data-form="shaperone"><div class="cell" data-test="comment" data-form="shaperone"></div></td></tr>
+</tbody></table>
+<dialog id="popup"><div class="bar"><button type="button" id="prev" aria-label="previous state">&#9664;</button><span id="title"></span><button type="button" id="next" aria-label="next state">&#9654;</button><button type="button" id="close" aria-label="close">&#10005;</button></div>
+<div id="view"></div><div class="links" id="links"></div></dialog>
+<script>
+const GALLERY = {"minCount-001/mine":[{"src":"minCount-001/mine.png","crop":"minCount-001/mine-form.png"},{"src":"minCount-001/mine-valid.png","crop":"minCount-001/mine-valid-form.png"},{"src":"minCount-001/mine-invalid.png","crop":"minCount-001/mine-invalid-form.png"}],"minCount-001/darmstadt":[{"src":"minCount-001/darmstadt.png","crop":"minCount-001/darmstadt-form.png"},{"src":"minCount-001/darmstadt-valid.png","crop":"minCount-001/darmstadt-valid-form.png"},{"src":"minCount-001/darmstadt-invalid.png","crop":"minCount-001/darmstadt-invalid-form.png"}],"minCount-001/baseline":[{"src":"minCount-001/baseline.png","crop":"minCount-001/baseline-form.png"},{"src":"minCount-001/baseline-valid.png","crop":"minCount-001/baseline-valid-form.png"},{"src":"minCount-001/baseline-invalid.png","crop":"minCount-001/baseline-invalid-form.png"}],"minCount-001/beeke":[{"src":"minCount-001/beeke.png","crop":"minCount-001/beeke-form.png"},{"src":"minCount-001/beeke-valid.png","crop":"minCount-001/beeke-valid-form.png"},{"src":"minCount-001/beeke-invalid.png","crop":"minCount-001/beeke-invalid-form.png"}],"minCount-001/shaperone":[{"src":"minCount-001/shaperone.png","crop":"minCount-001/shaperone-form.png"},{"src":"minCount-001/shaperone-valid.png","crop":"minCount-001/shaperone-valid-form.png"},{"src":"minCount-001/shaperone-invalid.png","crop":"minCount-001/shaperone-invalid-form.png"}],"maxCount-001/mine":[{"src":"maxCount-001/mine.png","crop":"maxCount-001/mine-form.png"},{"src":"maxCount-001/mine-valid.png","crop":"maxCount-001/mine-valid-form.png"},{"src":"maxCount-001/mine-invalid.png","crop":"maxCount-001/mine-invalid-form.png"}],"maxCount-001/darmstadt":[{"src":"maxCount-001/darmstadt.png","crop":"maxCount-001/darmstadt-form.png"},{"src":"maxCount-001/darmstadt-valid.png","crop":"maxCount-001/darmstadt-valid-form.png"},{"src":"maxCount-001/darmstadt-invalid.png","crop":"maxCount-001/darmstadt-invalid-form.png"}],"maxCount-001/baseline":[{"src":"maxCount-001/baseline.png","crop":"maxCount-001/baseline-form.png"},{"src":"maxCount-001/baseline-valid.png","crop":"maxCount-001/baseline-valid-form.png"},{"src":"maxCount-001/baseline-invalid.png","crop":"maxCount-001/baseline-invalid-form.png"}],"maxCount-001/beeke":[{"src":"maxCount-001/beeke.png","crop":"maxCount-001/beeke-form.png"},{"src":"maxCount-001/beeke-valid.png","crop":"maxCount-001/beeke-valid-form.png"},{"src":"maxCount-001/beeke-invalid.png","crop":"maxCount-001/beeke-invalid-form.png"}],"maxCount-001/shaperone":[{"src":"maxCount-001/shaperone.png","crop":"maxCount-001/shaperone-form.png"},{"src":"maxCount-001/shaperone-valid.png","crop":"maxCount-001/shaperone-valid-form.png"},{"src":"maxCount-001/shaperone-invalid.png","crop":"maxCount-001/shaperone-invalid-form.png"}],"nodeKind-001/mine":[{"src":"nodeKind-001/mine.png","crop":"nodeKind-001/mine-form.png"},{"src":"nodeKind-001/mine-valid.png","crop":"nodeKind-001/mine-valid-form.png"},{"src":"nodeKind-001/mine-invalid.png","crop":"nodeKind-001/mine-invalid-form.png"}],"nodeKind-001/darmstadt":[{"src":"nodeKind-001/darmstadt.png","crop":"nodeKind-001/darmstadt-form.png"},{"src":"nodeKind-001/darmstadt-valid.png","crop":"nodeKind-001/darmstadt-valid-form.png"},{"src":"nodeKind-001/darmstadt-invalid.png","crop":"nodeKind-001/darmstadt-invalid-form.png"}],"nodeKind-001/baseline":[{"src":"nodeKind-001/baseline.png","crop":"nodeKind-001/baseline-form.png"},{"src":"nodeKind-001/baseline-valid.png","crop":"nodeKind-001/baseline-valid-form.png"},{"src":"nodeKind-001/baseline-invalid.png","crop":"nodeKind-001/baseline-invalid-form.png"}],"nodeKind-001/beeke":[{"src":"nodeKind-001/beeke.png","crop":"nodeKind-001/beeke-form.png"},{"src":"nodeKind-001/beeke-valid.png","crop":"nodeKind-001/beeke-valid-form.png"},{"src":"nodeKind-001/beeke-invalid.png","crop":"nodeKind-001/beeke-invalid-form.png"}],"nodeKind-001/shaperone":[{"src":"nodeKind-001/shaperone.png","crop":"nodeKind-001/shaperone-form.png"},{"src":"nodeKind-001/shaperone-valid.png","crop":"nodeKind-001/shaperone-valid-form.png"},{"src":"nodeKind-001/shaperone-invalid.png","crop":"nodeKind-001/shaperone-invalid-form.png"}],"datatype-001/mine":[{"src":"datatype-001/mine.png","crop":"datatype-001/mine-form.png"},{"src":"datatype-001/mine-valid.png","crop":"datatype-001/mine-valid-form.png"},{"src":"datatype-001/mine-invalid.png","crop":"datatype-001/mine-invalid-form.png"}],"datatype-001/darmstadt":[{"src":"datatype-001/darmstadt.png","crop":"datatype-001/darmstadt-form.png"},{"src":"datatype-001/darmstadt-valid.png","crop":"datatype-001/darmstadt-valid-form.png"},{"src":"datatype-001/darmstadt-invalid.png","crop":"datatype-001/darmstadt-invalid-form.png"}],"datatype-001/baseline":[{"src":"datatype-001/baseline.png","crop":"datatype-001/baseline-form.png"},{"src":"datatype-001/baseline-valid.png","crop":"datatype-001/baseline-valid-form.png"},{"src":"datatype-001/baseline-invalid.png","crop":"datatype-001/baseline-invalid-form.png"}],"datatype-001/beeke":[{"src":"datatype-001/beeke.png","crop":"datatype-001/beeke-form.png"},{"src":"datatype-001/beeke-valid.png","crop":"datatype-001/beeke-valid-form.png"},{"src":"datatype-001/beeke-invalid.png","crop":"datatype-001/beeke-invalid-form.png"}],"datatype-001/shaperone":[{"src":"datatype-001/shaperone.png","crop":"datatype-001/shaperone-form.png"},{"src":"datatype-001/shaperone-valid.png","crop":"datatype-001/shaperone-valid-form.png"},{"src":"datatype-001/shaperone-invalid.png","crop":"datatype-001/shaperone-invalid-form.png"}],"pattern-001/mine":[{"src":"pattern-001/mine.png","crop":"pattern-001/mine-form.png"},{"src":"pattern-001/mine-valid.png","crop":"pattern-001/mine-valid-form.png"},{"src":"pattern-001/mine-invalid.png","crop":"pattern-001/mine-invalid-form.png"}],"pattern-001/darmstadt":[{"src":"pattern-001/darmstadt.png","crop":"pattern-001/darmstadt-form.png"},{"src":"pattern-001/darmstadt-valid.png","crop":"pattern-001/darmstadt-valid-form.png"},{"src":"pattern-001/darmstadt-invalid.png","crop":"pattern-001/darmstadt-invalid-form.png"}],"pattern-001/baseline":[{"src":"pattern-001/baseline.png","crop":"pattern-001/baseline-form.png"},{"src":"pattern-001/baseline-valid.png","crop":"pattern-001/baseline-valid-form.png"},{"src":"pattern-001/baseline-invalid.png","crop":"pattern-001/baseline-invalid-form.png"}],"pattern-001/beeke":[{"src":"pattern-001/beeke.png","crop":"pattern-001/beeke-form.png"},{"src":"pattern-001/beeke-valid.png","crop":"pattern-001/beeke-valid-form.png"},{"src":"pattern-001/beeke-invalid.png","crop":"pattern-001/beeke-invalid-form.png"}],"pattern-001/shaperone":[{"src":"pattern-001/shaperone.png","crop":"pattern-001/shaperone-form.png"},{"src":"pattern-001/shaperone-valid.png","crop":"pattern-001/shaperone-valid-form.png"},{"src":"pattern-001/shaperone-invalid.png","crop":"pattern-001/shaperone-invalid-form.png"}],"in-001/mine":[{"src":"in-001/mine.png","crop":"in-001/mine-form.png"},{"src":"in-001/mine-valid.png","crop":"in-001/mine-valid-form.png"},{"src":"in-001/mine-invalid.png","crop":"in-001/mine-invalid-form.png"}],"in-001/darmstadt":[{"src":"in-001/darmstadt.png","crop":"in-001/darmstadt-form.png"},{"src":"in-001/darmstadt-valid.png","crop":"in-001/darmstadt-valid-form.png"},{"src":"in-001/darmstadt-invalid.png","crop":"in-001/darmstadt-invalid-form.png"}],"in-001/baseline":[{"src":"in-001/baseline.png","crop":"in-001/baseline-form.png"},{"src":"in-001/baseline-valid.png","crop":"in-001/baseline-valid-form.png"},{"src":"in-001/baseline-invalid.png","crop":"in-001/baseline-invalid-form.png"}],"in-001/beeke":[{"src":"in-001/beeke.png","crop":"in-001/beeke-form.png"},{"src":"in-001/beeke-valid.png","crop":"in-001/beeke-valid-form.png"},{"src":"in-001/beeke-invalid.png","crop":"in-001/beeke-invalid-form.png"}],"in-001/shaperone":[{"src":"in-001/shaperone.png","crop":"in-001/shaperone-form.png"},{"src":"in-001/shaperone-valid.png","crop":"in-001/shaperone-valid-form.png"},{"src":"in-001/shaperone-invalid.png","crop":"in-001/shaperone-invalid-form.png"}],"class-001/mine":[{"src":"class-001/mine.png","crop":"class-001/mine-form.png"},{"src":"class-001/mine-valid.png","crop":"class-001/mine-valid-form.png"},{"src":"class-001/mine-invalid.png","crop":"class-001/mine-invalid-form.png"}],"class-001/darmstadt":[{"src":"class-001/darmstadt.png","crop":"class-001/darmstadt-form.png"},{"src":"class-001/darmstadt-valid.png","crop":"class-001/darmstadt-valid-form.png"},{"src":"class-001/darmstadt-invalid.png","crop":"class-001/darmstadt-invalid-form.png"}],"class-001/baseline":[{"src":"class-001/baseline.png","crop":"class-001/baseline-form.png"},{"src":"class-001/baseline-valid.png","crop":"class-001/baseline-valid-form.png"},{"src":"class-001/baseline-invalid.png","crop":"class-001/baseline-invalid-form.png"}],"class-001/beeke":[{"src":"class-001/beeke.png","crop":"class-001/beeke-form.png"},{"src":"class-001/beeke-valid.png","crop":"class-001/beeke-valid-form.png"},{"src":"class-001/beeke-invalid.png","crop":"class-001/beeke-invalid-form.png"}],"class-001/shaperone":[{"src":"class-001/shaperone.png","crop":"class-001/shaperone-form.png"},{"src":"class-001/shaperone-valid.png","crop":"class-001/shaperone-valid-form.png"},{"src":"class-001/shaperone-invalid.png","crop":"class-001/shaperone-invalid-form.png"}],"property-class-001/mine":[{"src":"property-class-001/mine.png","crop":"property-class-001/mine-form.png"},{"src":"property-class-001/mine-valid.png","crop":"property-class-001/mine-valid-form.png"},{"src":"property-class-001/mine-invalid.png","crop":"property-class-001/mine-invalid-form.png"}],"property-class-001/darmstadt":[{"src":"property-class-001/darmstadt.png","crop":"property-class-001/darmstadt-form.png"},{"src":"property-class-001/darmstadt-valid.png","crop":"property-class-001/darmstadt-valid-form.png"},{"src":"property-class-001/darmstadt-invalid.png","crop":"property-class-001/darmstadt-invalid-form.png"}],"property-class-001/baseline":[{"src":"property-class-001/baseline.png","crop":"property-class-001/baseline-form.png"},{"src":"property-class-001/baseline-valid.png","crop":"property-class-001/baseline-valid-form.png"},{"src":"property-class-001/baseline-invalid.png","crop":"property-class-001/baseline-invalid-form.png"}],"property-class-001/beeke":[{"src":"property-class-001/beeke.png","crop":"property-class-001/beeke-form.png"},{"src":"property-class-001/beeke-valid.png","crop":"property-class-001/beeke-valid-form.png"},{"src":"property-class-001/beeke-invalid.png","crop":"property-class-001/beeke-invalid-form.png"}],"property-class-001/shaperone":[{"src":"property-class-001/shaperone.png","crop":"property-class-001/shaperone-form.png"},{"src":"property-class-001/shaperone-valid.png","crop":"property-class-001/shaperone-valid-form.png"},{"src":"property-class-001/shaperone-invalid.png","crop":"property-class-001/shaperone-invalid-form.png"}],"property-001/mine":[{"src":"property-001/mine.png","crop":"property-001/mine-form.png"},{"src":"property-001/mine-valid.png","crop":"property-001/mine-valid-form.png"},{"src":"property-001/mine-invalid.png","crop":"property-001/mine-invalid-form.png"}],"property-001/darmstadt":[{"src":"property-001/darmstadt.png","crop":"property-001/darmstadt-form.png"},{"src":"property-001/darmstadt-valid.png","crop":"property-001/darmstadt-valid-form.png"},{"src":"property-001/darmstadt-invalid.png","crop":"property-001/darmstadt-invalid-form.png"}],"property-001/baseline":[{"src":"property-001/baseline.png","crop":"property-001/baseline-form.png"},{"src":"property-001/baseline-valid.png","crop":"property-001/baseline-valid-form.png"},{"src":"property-001/baseline-invalid.png","crop":"property-001/baseline-invalid-form.png"}],"property-001/beeke":[{"src":"property-001/beeke.png","crop":"property-001/beeke-form.png"},{"src":"property-001/beeke-valid.png","crop":"property-001/beeke-valid-form.png"},{"src":"property-001/beeke-invalid.png","crop":"property-001/beeke-invalid-form.png"}],"property-001/shaperone":[{"src":"property-001/shaperone.png","crop":"property-001/shaperone-form.png"},{"src":"property-001/shaperone-valid.png","crop":"property-001/shaperone-valid-form.png"},{"src":"property-001/shaperone-invalid.png","crop":"property-001/shaperone-invalid-form.png"}],"node-001/mine":[{"src":"node-001/mine.png","crop":"node-001/mine-form.png"},{"src":"node-001/mine-valid.png","crop":"node-001/mine-valid-form.png"},{"src":"node-001/mine-invalid.png","crop":"node-001/mine-invalid-form.png"}],"node-001/darmstadt":[{"src":"node-001/darmstadt.png","crop":"node-001/darmstadt-form.png"},{"src":"node-001/darmstadt-valid.png","crop":"node-001/darmstadt-valid-form.png"},{"src":"node-001/darmstadt-invalid.png","crop":"node-001/darmstadt-invalid-form.png"}],"node-001/baseline":[{"src":"node-001/baseline.png","crop":"node-001/baseline-form.png"},{"src":"node-001/baseline-valid.png","crop":"node-001/baseline-valid-form.png"},{"src":"node-001/baseline-invalid.png","crop":"node-001/baseline-invalid-form.png"}],"node-001/beeke":[{"src":"node-001/beeke.png","crop":"node-001/beeke-form.png"},{"src":"node-001/beeke-valid.png","crop":"node-001/beeke-valid-form.png"},{"src":"node-001/beeke-invalid.png","crop":"node-001/beeke-invalid-form.png"}],"node-001/shaperone":[{"src":"node-001/shaperone.png","crop":"node-001/shaperone-form.png"},{"src":"node-001/shaperone-valid.png","crop":"node-001/shaperone-valid-form.png"},{"src":"node-001/shaperone-invalid.png","crop":"node-001/shaperone-invalid-form.png"}],"and-001/mine":[{"src":"and-001/mine.png","crop":"and-001/mine-form.png"},{"src":"and-001/mine-valid.png","crop":"and-001/mine-valid-form.png"},{"src":"and-001/mine-invalid.png","crop":"and-001/mine-invalid-form.png"}],"and-001/darmstadt":[{"src":"and-001/darmstadt.png","crop":"and-001/darmstadt-form.png"},{"src":"and-001/darmstadt-valid.png","crop":"and-001/darmstadt-valid-form.png"},{"src":"and-001/darmstadt-invalid.png","crop":"and-001/darmstadt-invalid-form.png"}],"and-001/baseline":[{"src":"and-001/baseline.png","crop":"and-001/baseline-form.png"},{"src":"and-001/baseline-valid.png","crop":"and-001/baseline-valid-form.png"},{"src":"and-001/baseline-invalid.png","crop":"and-001/baseline-invalid-form.png"}],"and-001/beeke":[{"src":"and-001/beeke.png","crop":"and-001/beeke-form.png"},{"src":"and-001/beeke-valid.png","crop":"and-001/beeke-valid-form.png"},{"src":"and-001/beeke-invalid.png","crop":"and-001/beeke-invalid-form.png"}],"and-001/shaperone":[{"src":"and-001/shaperone.png","crop":"and-001/shaperone-form.png"},{"src":"and-001/shaperone-valid.png","crop":"and-001/shaperone-valid-form.png"},{"src":"and-001/shaperone-invalid.png","crop":"and-001/shaperone-invalid-form.png"}],"or-001/mine":[{"src":"or-001/mine.png","crop":"or-001/mine-form.png"},{"src":"or-001/mine-valid.png","crop":"or-001/mine-valid-form.png"},{"src":"or-001/mine-invalid.png","crop":"or-001/mine-invalid-form.png"}],"or-001/darmstadt":[{"src":"or-001/darmstadt.png","crop":"or-001/darmstadt-form.png"},{"src":"or-001/darmstadt-valid.png","crop":"or-001/darmstadt-valid-form.png"},{"src":"or-001/darmstadt-invalid.png","crop":"or-001/darmstadt-invalid-form.png"}],"or-001/baseline":[{"src":"or-001/baseline.png","crop":"or-001/baseline-form.png"},{"src":"or-001/baseline-valid.png","crop":"or-001/baseline-valid-form.png"},{"src":"or-001/baseline-invalid.png","crop":"or-001/baseline-invalid-form.png"}],"or-001/beeke":[{"src":"or-001/beeke.png","crop":"or-001/beeke-form.png"},{"src":"or-001/beeke-valid.png","crop":"or-001/beeke-valid-form.png"},{"src":"or-001/beeke-invalid.png","crop":"or-001/beeke-invalid-form.png"}],"or-001/shaperone":[{"src":"or-001/shaperone.png","crop":"or-001/shaperone-form.png"},{"src":"or-001/shaperone-valid.png","crop":"or-001/shaperone-valid-form.png"},{"src":"or-001/shaperone-invalid.png","crop":"or-001/shaperone-invalid-form.png"}],"xone-001/mine":[{"src":"xone-001/mine.png","crop":"xone-001/mine-form.png"},{"src":"xone-001/mine-valid.png","crop":"xone-001/mine-valid-form.png"},{"src":"xone-001/mine-invalid.png","crop":"xone-001/mine-invalid-form.png"}],"xone-001/darmstadt":[{"src":"xone-001/darmstadt.png","crop":"xone-001/darmstadt-form.png"},{"src":"xone-001/darmstadt-valid.png","crop":"xone-001/darmstadt-valid-form.png"},{"src":"xone-001/darmstadt-invalid.png","crop":"xone-001/darmstadt-invalid-form.png"}],"xone-001/baseline":[{"src":"xone-001/baseline.png","crop":"xone-001/baseline-form.png"},{"src":"xone-001/baseline-valid.png","crop":"xone-001/baseline-valid-form.png"},{"src":"xone-001/baseline-invalid.png","crop":"xone-001/baseline-invalid-form.png"}],"xone-001/beeke":[{"src":"xone-001/beeke.png","crop":"xone-001/beeke-form.png"},{"src":"xone-001/beeke-valid.png","crop":"xone-001/beeke-valid-form.png"},{"src":"xone-001/beeke-invalid.png","crop":"xone-001/beeke-invalid-form.png"}],"xone-001/shaperone":[{"src":"xone-001/shaperone.png","crop":"xone-001/shaperone-form.png"},{"src":"xone-001/shaperone-valid.png","crop":"xone-001/shaperone-valid-form.png"},{"src":"xone-001/shaperone-invalid.png","crop":"xone-001/shaperone-invalid-form.png"}],"not-001/mine":[{"src":"not-001/mine.png","crop":"not-001/mine-form.png"},{"src":"not-001/mine-valid.png","crop":"not-001/mine-valid-form.png"},{"src":"not-001/mine-invalid.png","crop":"not-001/mine-invalid-form.png"}],"not-001/darmstadt":[{"src":"not-001/darmstadt.png","crop":"not-001/darmstadt-form.png"},{"src":"not-001/darmstadt-valid.png","crop":"not-001/darmstadt-valid-form.png"},{"src":"not-001/darmstadt-invalid.png","crop":"not-001/darmstadt-invalid-form.png"}],"not-001/baseline":[{"src":"not-001/baseline.png","crop":"not-001/baseline-form.png"},{"src":"not-001/baseline-valid.png","crop":"not-001/baseline-valid-form.png"},{"src":"not-001/baseline-invalid.png","crop":"not-001/baseline-invalid-form.png"}],"not-001/beeke":[{"src":"not-001/beeke.png","crop":"not-001/beeke-form.png"},{"src":"not-001/beeke-valid.png","crop":"not-001/beeke-valid-form.png"},{"src":"not-001/beeke-invalid.png","crop":"not-001/beeke-invalid-form.png"}],"not-001/shaperone":[{"src":"not-001/shaperone.png","crop":"not-001/shaperone-form.png"},{"src":"not-001/shaperone-valid.png","crop":"not-001/shaperone-valid-form.png"},{"src":"not-001/shaperone-invalid.png","crop":"not-001/shaperone-invalid-form.png"}],"path-alternativePath-001/mine":[{"src":"path-alternativePath-001/mine.png","crop":"path-alternativePath-001/mine-form.png"},{"src":"path-alternativePath-001/mine-valid.png","crop":"path-alternativePath-001/mine-valid-form.png"},{"src":"path-alternativePath-001/mine-invalid.png","crop":"path-alternativePath-001/mine-invalid-form.png"}],"path-alternativePath-001/darmstadt":[{"src":"path-alternativePath-001/darmstadt.png","crop":"path-alternativePath-001/darmstadt-form.png"},{"src":"path-alternativePath-001/darmstadt-valid.png","crop":"path-alternativePath-001/darmstadt-valid-form.png"},{"src":"path-alternativePath-001/darmstadt-invalid.png","crop":"path-alternativePath-001/darmstadt-invalid-form.png"}],"path-alternativePath-001/baseline":[{"src":"path-alternativePath-001/baseline.png","crop":"path-alternativePath-001/baseline-form.png"},{"src":"path-alternativePath-001/baseline-valid.png","crop":"path-alternativePath-001/baseline-valid-form.png"},{"src":"path-alternativePath-001/baseline-invalid.png","crop":"path-alternativePath-001/baseline-invalid-form.png"}],"path-alternativePath-001/beeke":[{"src":"path-alternativePath-001/beeke.png","crop":"path-alternativePath-001/beeke-form.png"},{"src":"path-alternativePath-001/beeke-valid.png","crop":"path-alternativePath-001/beeke-valid-form.png"},{"src":"path-alternativePath-001/beeke-invalid.png","crop":"path-alternativePath-001/beeke-invalid-form.png"}],"path-alternativePath-001/shaperone":[{"note":"Error: root shape http://datashapes.org/sh/tests/core/path/path-alternative-001.test#TestShape not offered by Shaperone; options: Autoselect","failed":true},{"note":"Error: root shape http://datashapes.org/sh/tests/core/path/path-alternative-001.test#TestShape not offered by Shaperone; options: Autoselect","failed":true},{"note":"Error: root shape http://datashapes.org/sh/tests/core/path/path-alternative-001.test#TestShape not offered by Shaperone; options: Autoselect","failed":true}],"message-001/mine":[{"src":"message-001/mine.png","crop":"message-001/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"message-001/darmstadt":[{"src":"message-001/darmstadt.png","crop":"message-001/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"message-001/baseline":[{"src":"message-001/baseline.png","crop":"message-001/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"message-001/beeke":[{"src":"message-001/beeke.png","crop":"message-001/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"message-001/shaperone":[{"src":"message-001/shaperone.png","crop":"message-001/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"targetClass-001/mine":[{"src":"targetClass-001/mine.png","crop":"targetClass-001/mine-form.png"},{"src":"targetClass-001/mine-valid.png","crop":"targetClass-001/mine-valid-form.png"},{"src":"targetClass-001/mine-invalid.png","crop":"targetClass-001/mine-invalid-form.png"}],"targetClass-001/darmstadt":[{"src":"targetClass-001/darmstadt.png","crop":"targetClass-001/darmstadt-form.png"},{"src":"targetClass-001/darmstadt-valid.png","crop":"targetClass-001/darmstadt-valid-form.png"},{"src":"targetClass-001/darmstadt-invalid.png","crop":"targetClass-001/darmstadt-invalid-form.png"}],"targetClass-001/baseline":[{"src":"targetClass-001/baseline.png","crop":"targetClass-001/baseline-form.png"},{"src":"targetClass-001/baseline-valid.png","crop":"targetClass-001/baseline-valid-form.png"},{"src":"targetClass-001/baseline-invalid.png","crop":"targetClass-001/baseline-invalid-form.png"}],"targetClass-001/beeke":[{"src":"targetClass-001/beeke.png","crop":"targetClass-001/beeke-form.png"},{"src":"targetClass-001/beeke-valid.png","crop":"targetClass-001/beeke-valid-form.png"},{"src":"targetClass-001/beeke-invalid.png","crop":"targetClass-001/beeke-invalid-form.png"}],"targetClass-001/shaperone":[{"src":"targetClass-001/shaperone.png","crop":"targetClass-001/shaperone-form.png"},{"src":"targetClass-001/shaperone-valid.png","crop":"targetClass-001/shaperone-valid-form.png"},{"src":"targetClass-001/shaperone-invalid.png","crop":"targetClass-001/shaperone-invalid-form.png"}],"targetSubjectsOf-001/mine":[{"src":"targetSubjectsOf-001/mine.png","crop":"targetSubjectsOf-001/mine-form.png"},{"src":"targetSubjectsOf-001/mine-valid.png","crop":"targetSubjectsOf-001/mine-valid-form.png"},{"src":"targetSubjectsOf-001/mine-invalid.png","crop":"targetSubjectsOf-001/mine-invalid-form.png"}],"targetSubjectsOf-001/darmstadt":[{"src":"targetSubjectsOf-001/darmstadt.png","crop":"targetSubjectsOf-001/darmstadt-form.png"},{"src":"targetSubjectsOf-001/darmstadt-valid.png","crop":"targetSubjectsOf-001/darmstadt-valid-form.png"},{"src":"targetSubjectsOf-001/darmstadt-invalid.png","crop":"targetSubjectsOf-001/darmstadt-invalid-form.png"}],"targetSubjectsOf-001/baseline":[{"src":"targetSubjectsOf-001/baseline.png","crop":"targetSubjectsOf-001/baseline-form.png"},{"src":"targetSubjectsOf-001/baseline-valid.png","crop":"targetSubjectsOf-001/baseline-valid-form.png"},{"src":"targetSubjectsOf-001/baseline-invalid.png","crop":"targetSubjectsOf-001/baseline-invalid-form.png"}],"targetSubjectsOf-001/beeke":[{"src":"targetSubjectsOf-001/beeke.png","crop":"targetSubjectsOf-001/beeke-form.png"},{"src":"targetSubjectsOf-001/beeke-valid.png","crop":"targetSubjectsOf-001/beeke-valid-form.png"},{"src":"targetSubjectsOf-001/beeke-invalid.png","crop":"targetSubjectsOf-001/beeke-invalid-form.png"}],"targetSubjectsOf-001/shaperone":[{"src":"targetSubjectsOf-001/shaperone.png","crop":"targetSubjectsOf-001/shaperone-form.png"},{"src":"targetSubjectsOf-001/shaperone-valid.png","crop":"targetSubjectsOf-001/shaperone-valid-form.png"},{"src":"targetSubjectsOf-001/shaperone-invalid.png","crop":"targetSubjectsOf-001/shaperone-invalid-form.png"}],"targetObjectsOf-001/mine":[{"src":"targetObjectsOf-001/mine.png","crop":"targetObjectsOf-001/mine-form.png"},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false}],"targetObjectsOf-001/darmstadt":[{"src":"targetObjectsOf-001/darmstadt.png","crop":"targetObjectsOf-001/darmstadt-form.png"},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false}],"targetObjectsOf-001/baseline":[{"src":"targetObjectsOf-001/baseline.png","crop":"targetObjectsOf-001/baseline-form.png"},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false}],"targetObjectsOf-001/beeke":[{"src":"targetObjectsOf-001/beeke.png","crop":"targetObjectsOf-001/beeke-form.png"},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false}],"targetObjectsOf-001/shaperone":[{"src":"targetObjectsOf-001/shaperone.png","crop":"targetObjectsOf-001/shaperone-form.png"},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false},{"note":"the focus nodes of this test are literals (objects of ex:testProperty); a form cannot load a literal as the resource to edit","failed":false}],"target-multipleTargets-001/mine":[{"src":"target-multipleTargets-001/mine.png","crop":"target-multipleTargets-001/mine-form.png"},{"src":"target-multipleTargets-001/mine-valid.png","crop":"target-multipleTargets-001/mine-valid-form.png"},{"src":"target-multipleTargets-001/mine-invalid.png","crop":"target-multipleTargets-001/mine-invalid-form.png"}],"target-multipleTargets-001/darmstadt":[{"src":"target-multipleTargets-001/darmstadt.png","crop":"target-multipleTargets-001/darmstadt-form.png"},{"src":"target-multipleTargets-001/darmstadt-valid.png","crop":"target-multipleTargets-001/darmstadt-valid-form.png"},{"src":"target-multipleTargets-001/darmstadt-invalid.png","crop":"target-multipleTargets-001/darmstadt-invalid-form.png"}],"target-multipleTargets-001/baseline":[{"src":"target-multipleTargets-001/baseline.png","crop":"target-multipleTargets-001/baseline-form.png"},{"src":"target-multipleTargets-001/baseline-valid.png","crop":"target-multipleTargets-001/baseline-valid-form.png"},{"src":"target-multipleTargets-001/baseline-invalid.png","crop":"target-multipleTargets-001/baseline-invalid-form.png"}],"target-multipleTargets-001/beeke":[{"src":"target-multipleTargets-001/beeke.png","crop":"target-multipleTargets-001/beeke-form.png"},{"src":"target-multipleTargets-001/beeke-valid.png","crop":"target-multipleTargets-001/beeke-valid-form.png"},{"src":"target-multipleTargets-001/beeke-invalid.png","crop":"target-multipleTargets-001/beeke-invalid-form.png"}],"target-multipleTargets-001/shaperone":[{"src":"target-multipleTargets-001/shaperone.png","crop":"target-multipleTargets-001/shaperone-form.png"},{"src":"target-multipleTargets-001/shaperone-valid.png","crop":"target-multipleTargets-001/shaperone-valid-form.png"},{"src":"target-multipleTargets-001/shaperone-invalid.png","crop":"target-multipleTargets-001/shaperone-invalid-form.png"}],"class-001-adapted/mine":[{"src":"class-001-adapted/mine.png","crop":"class-001-adapted/mine-form.png"},{"src":"class-001-adapted/mine-valid.png","crop":"class-001-adapted/mine-valid-form.png"},{"src":"class-001-adapted/mine-invalid.png","crop":"class-001-adapted/mine-invalid-form.png"}],"class-001-adapted/darmstadt":[{"src":"class-001-adapted/darmstadt.png","crop":"class-001-adapted/darmstadt-form.png"},{"src":"class-001-adapted/darmstadt-valid.png","crop":"class-001-adapted/darmstadt-valid-form.png"},{"src":"class-001-adapted/darmstadt-invalid.png","crop":"class-001-adapted/darmstadt-invalid-form.png"}],"class-001-adapted/baseline":[{"src":"class-001-adapted/baseline.png","crop":"class-001-adapted/baseline-form.png"},{"src":"class-001-adapted/baseline-valid.png","crop":"class-001-adapted/baseline-valid-form.png"},{"src":"class-001-adapted/baseline-invalid.png","crop":"class-001-adapted/baseline-invalid-form.png"}],"class-001-adapted/beeke":[{"src":"class-001-adapted/beeke.png","crop":"class-001-adapted/beeke-form.png"},{"src":"class-001-adapted/beeke-valid.png","crop":"class-001-adapted/beeke-valid-form.png"},{"src":"class-001-adapted/beeke-invalid.png","crop":"class-001-adapted/beeke-invalid-form.png"}],"class-001-adapted/shaperone":[{"src":"class-001-adapted/shaperone.png","crop":"class-001-adapted/shaperone-form.png"},{"src":"class-001-adapted/shaperone-valid.png","crop":"class-001-adapted/shaperone-valid-form.png"},{"src":"class-001-adapted/shaperone-invalid.png","crop":"class-001-adapted/shaperone-invalid-form.png"}],"property-class-001-adapted/mine":[{"src":"property-class-001-adapted/mine.png","crop":"property-class-001-adapted/mine-form.png"},{"src":"property-class-001-adapted/mine-valid.png","crop":"property-class-001-adapted/mine-valid-form.png"},{"src":"property-class-001-adapted/mine-invalid.png","crop":"property-class-001-adapted/mine-invalid-form.png"}],"property-class-001-adapted/darmstadt":[{"src":"property-class-001-adapted/darmstadt.png","crop":"property-class-001-adapted/darmstadt-form.png"},{"src":"property-class-001-adapted/darmstadt-valid.png","crop":"property-class-001-adapted/darmstadt-valid-form.png"},{"src":"property-class-001-adapted/darmstadt-invalid.png","crop":"property-class-001-adapted/darmstadt-invalid-form.png"}],"property-class-001-adapted/baseline":[{"src":"property-class-001-adapted/baseline.png","crop":"property-class-001-adapted/baseline-form.png"},{"src":"property-class-001-adapted/baseline-valid.png","crop":"property-class-001-adapted/baseline-valid-form.png"},{"src":"property-class-001-adapted/baseline-invalid.png","crop":"property-class-001-adapted/baseline-invalid-form.png"}],"property-class-001-adapted/beeke":[{"src":"property-class-001-adapted/beeke.png","crop":"property-class-001-adapted/beeke-form.png"},{"src":"property-class-001-adapted/beeke-valid.png","crop":"property-class-001-adapted/beeke-valid-form.png"},{"src":"property-class-001-adapted/beeke-invalid.png","crop":"property-class-001-adapted/beeke-invalid-form.png"}],"property-class-001-adapted/shaperone":[{"src":"property-class-001-adapted/shaperone.png","crop":"property-class-001-adapted/shaperone-form.png"},{"src":"property-class-001-adapted/shaperone-valid.png","crop":"property-class-001-adapted/shaperone-valid-form.png"},{"src":"property-class-001-adapted/shaperone-invalid.png","crop":"property-class-001-adapted/shaperone-invalid-form.png"}],"maxCount-001-adapted/mine":[{"src":"maxCount-001-adapted/mine.png","crop":"maxCount-001-adapted/mine-form.png"},{"src":"maxCount-001-adapted/mine-valid.png","crop":"maxCount-001-adapted/mine-valid-form.png"},{"src":"maxCount-001-adapted/mine-invalid.png","crop":"maxCount-001-adapted/mine-invalid-form.png"}],"maxCount-001-adapted/darmstadt":[{"src":"maxCount-001-adapted/darmstadt.png","crop":"maxCount-001-adapted/darmstadt-form.png"},{"src":"maxCount-001-adapted/darmstadt-valid.png","crop":"maxCount-001-adapted/darmstadt-valid-form.png"},{"src":"maxCount-001-adapted/darmstadt-invalid.png","crop":"maxCount-001-adapted/darmstadt-invalid-form.png"}],"maxCount-001-adapted/baseline":[{"src":"maxCount-001-adapted/baseline.png","crop":"maxCount-001-adapted/baseline-form.png"},{"src":"maxCount-001-adapted/baseline-valid.png","crop":"maxCount-001-adapted/baseline-valid-form.png"},{"src":"maxCount-001-adapted/baseline-invalid.png","crop":"maxCount-001-adapted/baseline-invalid-form.png"}],"maxCount-001-adapted/beeke":[{"src":"maxCount-001-adapted/beeke.png","crop":"maxCount-001-adapted/beeke-form.png"},{"src":"maxCount-001-adapted/beeke-valid.png","crop":"maxCount-001-adapted/beeke-valid-form.png"},{"src":"maxCount-001-adapted/beeke-invalid.png","crop":"maxCount-001-adapted/beeke-invalid-form.png"}],"maxCount-001-adapted/shaperone":[{"src":"maxCount-001-adapted/shaperone.png","crop":"maxCount-001-adapted/shaperone-form.png"},{"src":"maxCount-001-adapted/shaperone-valid.png","crop":"maxCount-001-adapted/shaperone-valid-form.png"},{"src":"maxCount-001-adapted/shaperone-invalid.png","crop":"maxCount-001-adapted/shaperone-invalid-form.png"}],"message-001-adapted/mine":[{"src":"message-001-adapted/mine.png","crop":"message-001-adapted/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"message-001-adapted/darmstadt":[{"src":"message-001-adapted/darmstadt.png","crop":"message-001-adapted/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"message-001-adapted/baseline":[{"src":"message-001-adapted/baseline.png","crop":"message-001-adapted/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"message-001-adapted/beeke":[{"src":"message-001-adapted/beeke.png","crop":"message-001-adapted/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"message-001-adapted/shaperone":[{"src":"message-001-adapted/shaperone.png","crop":"message-001-adapted/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minCount-001-adapted/mine":[{"src":"minCount-001-adapted/mine.png","crop":"minCount-001-adapted/mine-form.png"},{"src":"minCount-001-adapted/mine-valid.png","crop":"minCount-001-adapted/mine-valid-form.png"},{"src":"minCount-001-adapted/mine-invalid.png","crop":"minCount-001-adapted/mine-invalid-form.png"}],"minCount-001-adapted/darmstadt":[{"src":"minCount-001-adapted/darmstadt.png","crop":"minCount-001-adapted/darmstadt-form.png"},{"src":"minCount-001-adapted/darmstadt-valid.png","crop":"minCount-001-adapted/darmstadt-valid-form.png"},{"src":"minCount-001-adapted/darmstadt-invalid.png","crop":"minCount-001-adapted/darmstadt-invalid-form.png"}],"minCount-001-adapted/baseline":[{"src":"minCount-001-adapted/baseline.png","crop":"minCount-001-adapted/baseline-form.png"},{"src":"minCount-001-adapted/baseline-valid.png","crop":"minCount-001-adapted/baseline-valid-form.png"},{"src":"minCount-001-adapted/baseline-invalid.png","crop":"minCount-001-adapted/baseline-invalid-form.png"}],"minCount-001-adapted/beeke":[{"src":"minCount-001-adapted/beeke.png","crop":"minCount-001-adapted/beeke-form.png"},{"src":"minCount-001-adapted/beeke-valid.png","crop":"minCount-001-adapted/beeke-valid-form.png"},{"src":"minCount-001-adapted/beeke-invalid.png","crop":"minCount-001-adapted/beeke-invalid-form.png"}],"minCount-001-adapted/shaperone":[{"src":"minCount-001-adapted/shaperone.png","crop":"minCount-001-adapted/shaperone-form.png"},{"src":"minCount-001-adapted/shaperone-valid.png","crop":"minCount-001-adapted/shaperone-valid-form.png"},{"src":"minCount-001-adapted/shaperone-invalid.png","crop":"minCount-001-adapted/shaperone-invalid-form.png"}],"not-001-adapted/mine":[{"src":"not-001-adapted/mine.png","crop":"not-001-adapted/mine-form.png"},{"src":"not-001-adapted/mine-valid.png","crop":"not-001-adapted/mine-valid-form.png"},{"src":"not-001-adapted/mine-invalid.png","crop":"not-001-adapted/mine-invalid-form.png"}],"not-001-adapted/darmstadt":[{"src":"not-001-adapted/darmstadt.png","crop":"not-001-adapted/darmstadt-form.png"},{"src":"not-001-adapted/darmstadt-valid.png","crop":"not-001-adapted/darmstadt-valid-form.png"},{"src":"not-001-adapted/darmstadt-invalid.png","crop":"not-001-adapted/darmstadt-invalid-form.png"}],"not-001-adapted/baseline":[{"src":"not-001-adapted/baseline.png","crop":"not-001-adapted/baseline-form.png"},{"src":"not-001-adapted/baseline-valid.png","crop":"not-001-adapted/baseline-valid-form.png"},{"src":"not-001-adapted/baseline-invalid.png","crop":"not-001-adapted/baseline-invalid-form.png"}],"not-001-adapted/beeke":[{"src":"not-001-adapted/beeke.png","crop":"not-001-adapted/beeke-form.png"},{"src":"not-001-adapted/beeke-valid.png","crop":"not-001-adapted/beeke-valid-form.png"},{"src":"not-001-adapted/beeke-invalid.png","crop":"not-001-adapted/beeke-invalid-form.png"}],"not-001-adapted/shaperone":[{"src":"not-001-adapted/shaperone.png","crop":"not-001-adapted/shaperone-form.png"},{"src":"not-001-adapted/shaperone-valid.png","crop":"not-001-adapted/shaperone-valid-form.png"},{"src":"not-001-adapted/shaperone-invalid.png","crop":"not-001-adapted/shaperone-invalid-form.png"}],"path-alternativePath-001-adapted/mine":[{"src":"path-alternativePath-001-adapted/mine.png","crop":"path-alternativePath-001-adapted/mine-form.png"},{"src":"path-alternativePath-001-adapted/mine-valid.png","crop":"path-alternativePath-001-adapted/mine-valid-form.png"},{"src":"path-alternativePath-001-adapted/mine-invalid.png","crop":"path-alternativePath-001-adapted/mine-invalid-form.png"}],"path-alternativePath-001-adapted/darmstadt":[{"src":"path-alternativePath-001-adapted/darmstadt.png","crop":"path-alternativePath-001-adapted/darmstadt-form.png"},{"src":"path-alternativePath-001-adapted/darmstadt-valid.png","crop":"path-alternativePath-001-adapted/darmstadt-valid-form.png"},{"src":"path-alternativePath-001-adapted/darmstadt-invalid.png","crop":"path-alternativePath-001-adapted/darmstadt-invalid-form.png"}],"path-alternativePath-001-adapted/baseline":[{"src":"path-alternativePath-001-adapted/baseline.png","crop":"path-alternativePath-001-adapted/baseline-form.png"},{"src":"path-alternativePath-001-adapted/baseline-valid.png","crop":"path-alternativePath-001-adapted/baseline-valid-form.png"},{"src":"path-alternativePath-001-adapted/baseline-invalid.png","crop":"path-alternativePath-001-adapted/baseline-invalid-form.png"}],"path-alternativePath-001-adapted/beeke":[{"src":"path-alternativePath-001-adapted/beeke.png","crop":"path-alternativePath-001-adapted/beeke-form.png"},{"src":"path-alternativePath-001-adapted/beeke-valid.png","crop":"path-alternativePath-001-adapted/beeke-valid-form.png"},{"src":"path-alternativePath-001-adapted/beeke-invalid.png","crop":"path-alternativePath-001-adapted/beeke-invalid-form.png"}],"path-alternativePath-001-adapted/shaperone":[{"src":"path-alternativePath-001-adapted/shaperone.png","crop":"path-alternativePath-001-adapted/shaperone-form.png"},{"src":"path-alternativePath-001-adapted/shaperone-valid.png","crop":"path-alternativePath-001-adapted/shaperone-valid-form.png"},{"src":"path-alternativePath-001-adapted/shaperone-invalid.png","crop":"path-alternativePath-001-adapted/shaperone-invalid-form.png"}],"xone-duplacate-shapes/mine":[{"src":"xone-duplacate-shapes/mine.png","crop":"xone-duplacate-shapes/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"xone-duplacate-shapes/mine-invalid.png","crop":"xone-duplacate-shapes/mine-invalid-form.png"}],"xone-duplacate-shapes/darmstadt":[{"src":"xone-duplacate-shapes/darmstadt.png","crop":"xone-duplacate-shapes/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"xone-duplacate-shapes/darmstadt-invalid.png","crop":"xone-duplacate-shapes/darmstadt-invalid-form.png"}],"xone-duplacate-shapes/baseline":[{"src":"xone-duplacate-shapes/baseline.png","crop":"xone-duplacate-shapes/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"xone-duplacate-shapes/baseline-invalid.png","crop":"xone-duplacate-shapes/baseline-invalid-form.png"}],"xone-duplacate-shapes/beeke":[{"src":"xone-duplacate-shapes/beeke.png","crop":"xone-duplacate-shapes/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"xone-duplacate-shapes/beeke-invalid.png","crop":"xone-duplacate-shapes/beeke-invalid-form.png"}],"xone-duplacate-shapes/shaperone":[{"src":"xone-duplacate-shapes/shaperone.png","crop":"xone-duplacate-shapes/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"xone-duplacate-shapes/shaperone-invalid.png","crop":"xone-duplacate-shapes/shaperone-invalid-form.png"}],"uniqueLang-001/mine":[{"src":"uniqueLang-001/mine.png","crop":"uniqueLang-001/mine-form.png"},{"src":"uniqueLang-001/mine-valid.png","crop":"uniqueLang-001/mine-valid-form.png"},{"src":"uniqueLang-001/mine-invalid.png","crop":"uniqueLang-001/mine-invalid-form.png"}],"uniqueLang-001/darmstadt":[{"src":"uniqueLang-001/darmstadt.png","crop":"uniqueLang-001/darmstadt-form.png"},{"src":"uniqueLang-001/darmstadt-valid.png","crop":"uniqueLang-001/darmstadt-valid-form.png"},{"src":"uniqueLang-001/darmstadt-invalid.png","crop":"uniqueLang-001/darmstadt-invalid-form.png"}],"uniqueLang-001/baseline":[{"src":"uniqueLang-001/baseline.png","crop":"uniqueLang-001/baseline-form.png"},{"src":"uniqueLang-001/baseline-valid.png","crop":"uniqueLang-001/baseline-valid-form.png"},{"src":"uniqueLang-001/baseline-invalid.png","crop":"uniqueLang-001/baseline-invalid-form.png"}],"uniqueLang-001/beeke":[{"src":"uniqueLang-001/beeke.png","crop":"uniqueLang-001/beeke-form.png"},{"src":"uniqueLang-001/beeke-valid.png","crop":"uniqueLang-001/beeke-valid-form.png"},{"src":"uniqueLang-001/beeke-invalid.png","crop":"uniqueLang-001/beeke-invalid-form.png"}],"uniqueLang-001/shaperone":[{"src":"uniqueLang-001/shaperone.png","crop":"uniqueLang-001/shaperone-form.png"},{"src":"uniqueLang-001/shaperone-valid.png","crop":"uniqueLang-001/shaperone-valid-form.png"},{"src":"uniqueLang-001/shaperone-invalid.png","crop":"uniqueLang-001/shaperone-invalid-form.png"}],"uniqueLang-002/mine":[{"src":"uniqueLang-002/mine.png","crop":"uniqueLang-002/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"uniqueLang-002/darmstadt":[{"src":"uniqueLang-002/darmstadt.png","crop":"uniqueLang-002/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"uniqueLang-002/baseline":[{"src":"uniqueLang-002/baseline.png","crop":"uniqueLang-002/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"uniqueLang-002/beeke":[{"src":"uniqueLang-002/beeke.png","crop":"uniqueLang-002/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"uniqueLang-002/shaperone":[{"note":"Error: root shape http://example.org/shacl-test/s1 not offered by Shaperone; options: Autoselect","failed":true},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"targetClassImplicit-001/mine":[{"src":"targetClassImplicit-001/mine.png","crop":"targetClassImplicit-001/mine-form.png"},{"src":"targetClassImplicit-001/mine-valid.png","crop":"targetClassImplicit-001/mine-valid-form.png"},{"src":"targetClassImplicit-001/mine-invalid.png","crop":"targetClassImplicit-001/mine-invalid-form.png"}],"targetClassImplicit-001/darmstadt":[{"src":"targetClassImplicit-001/darmstadt.png","crop":"targetClassImplicit-001/darmstadt-form.png"},{"src":"targetClassImplicit-001/darmstadt-valid.png","crop":"targetClassImplicit-001/darmstadt-valid-form.png"},{"src":"targetClassImplicit-001/darmstadt-invalid.png","crop":"targetClassImplicit-001/darmstadt-invalid-form.png"}],"targetClassImplicit-001/baseline":[{"src":"targetClassImplicit-001/baseline.png","crop":"targetClassImplicit-001/baseline-form.png"},{"src":"targetClassImplicit-001/baseline-valid.png","crop":"targetClassImplicit-001/baseline-valid-form.png"},{"src":"targetClassImplicit-001/baseline-invalid.png","crop":"targetClassImplicit-001/baseline-invalid-form.png"}],"targetClassImplicit-001/beeke":[{"src":"targetClassImplicit-001/beeke.png","crop":"targetClassImplicit-001/beeke-form.png"},{"src":"targetClassImplicit-001/beeke-valid.png","crop":"targetClassImplicit-001/beeke-valid-form.png"},{"src":"targetClassImplicit-001/beeke-invalid.png","crop":"targetClassImplicit-001/beeke-invalid-form.png"}],"targetClassImplicit-001/shaperone":[{"src":"targetClassImplicit-001/shaperone.png","crop":"targetClassImplicit-001/shaperone-form.png"},{"src":"targetClassImplicit-001/shaperone-valid.png","crop":"targetClassImplicit-001/shaperone-valid-form.png"},{"src":"targetClassImplicit-001/shaperone-invalid.png","crop":"targetClassImplicit-001/shaperone-invalid-form.png"}],"minLength-001/mine":[{"src":"minLength-001/mine.png","crop":"minLength-001/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minLength-001/darmstadt":[{"src":"minLength-001/darmstadt.png","crop":"minLength-001/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minLength-001/baseline":[{"src":"minLength-001/baseline.png","crop":"minLength-001/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minLength-001/beeke":[{"src":"minLength-001/beeke.png","crop":"minLength-001/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minLength-001/shaperone":[{"src":"minLength-001/shaperone.png","crop":"minLength-001/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-001/mine":[{"src":"minInclusive-001/mine.png","crop":"minInclusive-001/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-001/darmstadt":[{"src":"minInclusive-001/darmstadt.png","crop":"minInclusive-001/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-001/baseline":[{"src":"minInclusive-001/baseline.png","crop":"minInclusive-001/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-001/beeke":[{"src":"minInclusive-001/beeke.png","crop":"minInclusive-001/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-001/shaperone":[{"src":"minInclusive-001/shaperone.png","crop":"minInclusive-001/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-002/mine":[{"src":"minInclusive-002/mine.png","crop":"minInclusive-002/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-002/darmstadt":[{"src":"minInclusive-002/darmstadt.png","crop":"minInclusive-002/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-002/baseline":[{"src":"minInclusive-002/baseline.png","crop":"minInclusive-002/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-002/beeke":[{"src":"minInclusive-002/beeke.png","crop":"minInclusive-002/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-002/shaperone":[{"src":"minInclusive-002/shaperone.png","crop":"minInclusive-002/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-003/mine":[{"src":"minInclusive-003/mine.png","crop":"minInclusive-003/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-003/darmstadt":[{"src":"minInclusive-003/darmstadt.png","crop":"minInclusive-003/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-003/baseline":[{"src":"minInclusive-003/baseline.png","crop":"minInclusive-003/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-003/beeke":[{"src":"minInclusive-003/beeke.png","crop":"minInclusive-003/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minInclusive-003/shaperone":[{"src":"minInclusive-003/shaperone.png","crop":"minInclusive-003/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minExclusive-001/mine":[{"src":"minExclusive-001/mine.png","crop":"minExclusive-001/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minExclusive-001/darmstadt":[{"src":"minExclusive-001/darmstadt.png","crop":"minExclusive-001/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minExclusive-001/baseline":[{"src":"minExclusive-001/baseline.png","crop":"minExclusive-001/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minExclusive-001/beeke":[{"src":"minExclusive-001/beeke.png","crop":"minExclusive-001/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"minExclusive-001/shaperone":[{"src":"minExclusive-001/shaperone.png","crop":"minExclusive-001/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"maxLength-001/mine":[{"src":"maxLength-001/mine.png","crop":"maxLength-001/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"maxLength-001/darmstadt":[{"src":"maxLength-001/darmstadt.png","crop":"maxLength-001/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"maxLength-001/baseline":[{"src":"maxLength-001/baseline.png","crop":"maxLength-001/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"maxLength-001/beeke":[{"src":"maxLength-001/beeke.png","crop":"maxLength-001/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"maxLength-001/shaperone":[{"src":"maxLength-001/shaperone.png","crop":"maxLength-001/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"maxInclusive-001/mine":[{"src":"maxInclusive-001/mine.png","crop":"maxInclusive-001/mine-form.png"},{"src":"maxInclusive-001/mine-valid.png","crop":"maxInclusive-001/mine-valid-form.png"},{"src":"maxInclusive-001/mine-invalid.png","crop":"maxInclusive-001/mine-invalid-form.png"}],"maxInclusive-001/darmstadt":[{"src":"maxInclusive-001/darmstadt.png","crop":"maxInclusive-001/darmstadt-form.png"},{"src":"maxInclusive-001/darmstadt-valid.png","crop":"maxInclusive-001/darmstadt-valid-form.png"},{"src":"maxInclusive-001/darmstadt-invalid.png","crop":"maxInclusive-001/darmstadt-invalid-form.png"}],"maxInclusive-001/baseline":[{"src":"maxInclusive-001/baseline.png","crop":"maxInclusive-001/baseline-form.png"},{"src":"maxInclusive-001/baseline-valid.png","crop":"maxInclusive-001/baseline-valid-form.png"},{"src":"maxInclusive-001/baseline-invalid.png","crop":"maxInclusive-001/baseline-invalid-form.png"}],"maxInclusive-001/beeke":[{"src":"maxInclusive-001/beeke.png","crop":"maxInclusive-001/beeke-form.png"},{"src":"maxInclusive-001/beeke-valid.png","crop":"maxInclusive-001/beeke-valid-form.png"},{"src":"maxInclusive-001/beeke-invalid.png","crop":"maxInclusive-001/beeke-invalid-form.png"}],"maxInclusive-001/shaperone":[{"src":"maxInclusive-001/shaperone.png","crop":"maxInclusive-001/shaperone-form.png"},{"src":"maxInclusive-001/shaperone-valid.png","crop":"maxInclusive-001/shaperone-valid-form.png"},{"src":"maxInclusive-001/shaperone-invalid.png","crop":"maxInclusive-001/shaperone-invalid-form.png"}],"maxExclusive-001/mine":[{"src":"maxExclusive-001/mine.png","crop":"maxExclusive-001/mine-form.png"},{"src":"maxExclusive-001/mine-valid.png","crop":"maxExclusive-001/mine-valid-form.png"},{"src":"maxExclusive-001/mine-invalid.png","crop":"maxExclusive-001/mine-invalid-form.png"}],"maxExclusive-001/darmstadt":[{"src":"maxExclusive-001/darmstadt.png","crop":"maxExclusive-001/darmstadt-form.png"},{"src":"maxExclusive-001/darmstadt-valid.png","crop":"maxExclusive-001/darmstadt-valid-form.png"},{"src":"maxExclusive-001/darmstadt-invalid.png","crop":"maxExclusive-001/darmstadt-invalid-form.png"}],"maxExclusive-001/baseline":[{"src":"maxExclusive-001/baseline.png","crop":"maxExclusive-001/baseline-form.png"},{"src":"maxExclusive-001/baseline-valid.png","crop":"maxExclusive-001/baseline-valid-form.png"},{"src":"maxExclusive-001/baseline-invalid.png","crop":"maxExclusive-001/baseline-invalid-form.png"}],"maxExclusive-001/beeke":[{"src":"maxExclusive-001/beeke.png","crop":"maxExclusive-001/beeke-form.png"},{"src":"maxExclusive-001/beeke-valid.png","crop":"maxExclusive-001/beeke-valid-form.png"},{"src":"maxExclusive-001/beeke-invalid.png","crop":"maxExclusive-001/beeke-invalid-form.png"}],"maxExclusive-001/shaperone":[{"src":"maxExclusive-001/shaperone.png","crop":"maxExclusive-001/shaperone-form.png"},{"src":"maxExclusive-001/shaperone-valid.png","crop":"maxExclusive-001/shaperone-valid-form.png"},{"src":"maxExclusive-001/shaperone-invalid.png","crop":"maxExclusive-001/shaperone-invalid-form.png"}],"lessThanOrEquals-001/mine":[{"src":"lessThanOrEquals-001/mine.png","crop":"lessThanOrEquals-001/mine-form.png"},{"src":"lessThanOrEquals-001/mine-valid.png","crop":"lessThanOrEquals-001/mine-valid-form.png"},{"src":"lessThanOrEquals-001/mine-invalid.png","crop":"lessThanOrEquals-001/mine-invalid-form.png"}],"lessThanOrEquals-001/darmstadt":[{"src":"lessThanOrEquals-001/darmstadt.png","crop":"lessThanOrEquals-001/darmstadt-form.png"},{"src":"lessThanOrEquals-001/darmstadt-valid.png","crop":"lessThanOrEquals-001/darmstadt-valid-form.png"},{"src":"lessThanOrEquals-001/darmstadt-invalid.png","crop":"lessThanOrEquals-001/darmstadt-invalid-form.png"}],"lessThanOrEquals-001/baseline":[{"src":"lessThanOrEquals-001/baseline.png","crop":"lessThanOrEquals-001/baseline-form.png"},{"src":"lessThanOrEquals-001/baseline-valid.png","crop":"lessThanOrEquals-001/baseline-valid-form.png"},{"src":"lessThanOrEquals-001/baseline-invalid.png","crop":"lessThanOrEquals-001/baseline-invalid-form.png"}],"lessThanOrEquals-001/beeke":[{"src":"lessThanOrEquals-001/beeke.png","crop":"lessThanOrEquals-001/beeke-form.png"},{"src":"lessThanOrEquals-001/beeke-valid.png","crop":"lessThanOrEquals-001/beeke-valid-form.png"},{"src":"lessThanOrEquals-001/beeke-invalid.png","crop":"lessThanOrEquals-001/beeke-invalid-form.png"}],"lessThanOrEquals-001/shaperone":[{"src":"lessThanOrEquals-001/shaperone.png","crop":"lessThanOrEquals-001/shaperone-form.png"},{"src":"lessThanOrEquals-001/shaperone-valid.png","crop":"lessThanOrEquals-001/shaperone-valid-form.png"},{"src":"lessThanOrEquals-001/shaperone-invalid.png","crop":"lessThanOrEquals-001/shaperone-invalid-form.png"}],"lessThan-001/mine":[{"src":"lessThan-001/mine.png","crop":"lessThan-001/mine-form.png"},{"src":"lessThan-001/mine-valid.png","crop":"lessThan-001/mine-valid-form.png"},{"src":"lessThan-001/mine-invalid.png","crop":"lessThan-001/mine-invalid-form.png"}],"lessThan-001/darmstadt":[{"src":"lessThan-001/darmstadt.png","crop":"lessThan-001/darmstadt-form.png"},{"src":"lessThan-001/darmstadt-valid.png","crop":"lessThan-001/darmstadt-valid-form.png"},{"src":"lessThan-001/darmstadt-invalid.png","crop":"lessThan-001/darmstadt-invalid-form.png"}],"lessThan-001/baseline":[{"src":"lessThan-001/baseline.png","crop":"lessThan-001/baseline-form.png"},{"src":"lessThan-001/baseline-valid.png","crop":"lessThan-001/baseline-valid-form.png"},{"src":"lessThan-001/baseline-invalid.png","crop":"lessThan-001/baseline-invalid-form.png"}],"lessThan-001/beeke":[{"src":"lessThan-001/beeke.png","crop":"lessThan-001/beeke-form.png"},{"src":"lessThan-001/beeke-valid.png","crop":"lessThan-001/beeke-valid-form.png"},{"src":"lessThan-001/beeke-invalid.png","crop":"lessThan-001/beeke-invalid-form.png"}],"lessThan-001/shaperone":[{"src":"lessThan-001/shaperone.png","crop":"lessThan-001/shaperone-form.png"},{"src":"lessThan-001/shaperone-valid.png","crop":"lessThan-001/shaperone-valid-form.png"},{"src":"lessThan-001/shaperone-invalid.png","crop":"lessThan-001/shaperone-invalid-form.png"}],"lessThan-002/mine":[{"src":"lessThan-002/mine.png","crop":"lessThan-002/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"lessThan-002/mine-invalid.png","crop":"lessThan-002/mine-invalid-form.png"}],"lessThan-002/darmstadt":[{"src":"lessThan-002/darmstadt.png","crop":"lessThan-002/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"lessThan-002/darmstadt-invalid.png","crop":"lessThan-002/darmstadt-invalid-form.png"}],"lessThan-002/baseline":[{"src":"lessThan-002/baseline.png","crop":"lessThan-002/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"lessThan-002/baseline-invalid.png","crop":"lessThan-002/baseline-invalid-form.png"}],"lessThan-002/beeke":[{"src":"lessThan-002/beeke.png","crop":"lessThan-002/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"lessThan-002/beeke-invalid.png","crop":"lessThan-002/beeke-invalid-form.png"}],"lessThan-002/shaperone":[{"src":"lessThan-002/shaperone.png","crop":"lessThan-002/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"lessThan-002/shaperone-invalid.png","crop":"lessThan-002/shaperone-invalid-form.png"}],"languageIn-001/mine":[{"src":"languageIn-001/mine.png","crop":"languageIn-001/mine-form.png"},{"src":"languageIn-001/mine-valid.png","crop":"languageIn-001/mine-valid-form.png"},{"src":"languageIn-001/mine-invalid.png","crop":"languageIn-001/mine-invalid-form.png"}],"languageIn-001/darmstadt":[{"src":"languageIn-001/darmstadt.png","crop":"languageIn-001/darmstadt-form.png"},{"src":"languageIn-001/darmstadt-valid.png","crop":"languageIn-001/darmstadt-valid-form.png"},{"src":"languageIn-001/darmstadt-invalid.png","crop":"languageIn-001/darmstadt-invalid-form.png"}],"languageIn-001/baseline":[{"src":"languageIn-001/baseline.png","crop":"languageIn-001/baseline-form.png"},{"src":"languageIn-001/baseline-valid.png","crop":"languageIn-001/baseline-valid-form.png"},{"src":"languageIn-001/baseline-invalid.png","crop":"languageIn-001/baseline-invalid-form.png"}],"languageIn-001/beeke":[{"src":"languageIn-001/beeke.png","crop":"languageIn-001/beeke-form.png"},{"src":"languageIn-001/beeke-valid.png","crop":"languageIn-001/beeke-valid-form.png"},{"src":"languageIn-001/beeke-invalid.png","crop":"languageIn-001/beeke-invalid-form.png"}],"languageIn-001/shaperone":[{"src":"languageIn-001/shaperone.png","crop":"languageIn-001/shaperone-form.png"},{"src":"languageIn-001/shaperone-valid.png","crop":"languageIn-001/shaperone-valid-form.png"},{"src":"languageIn-001/shaperone-invalid.png","crop":"languageIn-001/shaperone-invalid-form.png"}],"hasValue-001/mine":[{"src":"hasValue-001/mine.png","crop":"hasValue-001/mine-form.png"},{"src":"hasValue-001/mine-valid.png","crop":"hasValue-001/mine-valid-form.png"},{"src":"hasValue-001/mine-invalid.png","crop":"hasValue-001/mine-invalid-form.png"}],"hasValue-001/darmstadt":[{"src":"hasValue-001/darmstadt.png","crop":"hasValue-001/darmstadt-form.png"},{"src":"hasValue-001/darmstadt-valid.png","crop":"hasValue-001/darmstadt-valid-form.png"},{"src":"hasValue-001/darmstadt-invalid.png","crop":"hasValue-001/darmstadt-invalid-form.png"}],"hasValue-001/baseline":[{"src":"hasValue-001/baseline.png","crop":"hasValue-001/baseline-form.png"},{"src":"hasValue-001/baseline-valid.png","crop":"hasValue-001/baseline-valid-form.png"},{"src":"hasValue-001/baseline-invalid.png","crop":"hasValue-001/baseline-invalid-form.png"}],"hasValue-001/beeke":[{"src":"hasValue-001/beeke.png","crop":"hasValue-001/beeke-form.png"},{"src":"hasValue-001/beeke-valid.png","crop":"hasValue-001/beeke-valid-form.png"},{"src":"hasValue-001/beeke-invalid.png","crop":"hasValue-001/beeke-invalid-form.png"}],"hasValue-001/shaperone":[{"src":"hasValue-001/shaperone.png","crop":"hasValue-001/shaperone-form.png"},{"src":"hasValue-001/shaperone-valid.png","crop":"hasValue-001/shaperone-valid-form.png"},{"src":"hasValue-001/shaperone-invalid.png","crop":"hasValue-001/shaperone-invalid-form.png"}],"equals-001/mine":[{"src":"equals-001/mine.png","crop":"equals-001/mine-form.png"},{"src":"equals-001/mine-valid.png","crop":"equals-001/mine-valid-form.png"},{"src":"equals-001/mine-invalid.png","crop":"equals-001/mine-invalid-form.png"}],"equals-001/darmstadt":[{"src":"equals-001/darmstadt.png","crop":"equals-001/darmstadt-form.png"},{"src":"equals-001/darmstadt-valid.png","crop":"equals-001/darmstadt-valid-form.png"},{"src":"equals-001/darmstadt-invalid.png","crop":"equals-001/darmstadt-invalid-form.png"}],"equals-001/baseline":[{"src":"equals-001/baseline.png","crop":"equals-001/baseline-form.png"},{"src":"equals-001/baseline-valid.png","crop":"equals-001/baseline-valid-form.png"},{"src":"equals-001/baseline-invalid.png","crop":"equals-001/baseline-invalid-form.png"}],"equals-001/beeke":[{"src":"equals-001/beeke.png","crop":"equals-001/beeke-form.png"},{"src":"equals-001/beeke-valid.png","crop":"equals-001/beeke-valid-form.png"},{"src":"equals-001/beeke-invalid.png","crop":"equals-001/beeke-invalid-form.png"}],"equals-001/shaperone":[{"src":"equals-001/shaperone.png","crop":"equals-001/shaperone-form.png"},{"src":"equals-001/shaperone-valid.png","crop":"equals-001/shaperone-valid-form.png"},{"src":"equals-001/shaperone-invalid.png","crop":"equals-001/shaperone-invalid-form.png"}],"disjoint-001/mine":[{"src":"disjoint-001/mine.png","crop":"disjoint-001/mine-form.png"},{"src":"disjoint-001/mine-valid.png","crop":"disjoint-001/mine-valid-form.png"},{"src":"disjoint-001/mine-invalid.png","crop":"disjoint-001/mine-invalid-form.png"}],"disjoint-001/darmstadt":[{"src":"disjoint-001/darmstadt.png","crop":"disjoint-001/darmstadt-form.png"},{"src":"disjoint-001/darmstadt-valid.png","crop":"disjoint-001/darmstadt-valid-form.png"},{"src":"disjoint-001/darmstadt-invalid.png","crop":"disjoint-001/darmstadt-invalid-form.png"}],"disjoint-001/baseline":[{"src":"disjoint-001/baseline.png","crop":"disjoint-001/baseline-form.png"},{"src":"disjoint-001/baseline-valid.png","crop":"disjoint-001/baseline-valid-form.png"},{"src":"disjoint-001/baseline-invalid.png","crop":"disjoint-001/baseline-invalid-form.png"}],"disjoint-001/beeke":[{"src":"disjoint-001/beeke.png","crop":"disjoint-001/beeke-form.png"},{"src":"disjoint-001/beeke-valid.png","crop":"disjoint-001/beeke-valid-form.png"},{"src":"disjoint-001/beeke-invalid.png","crop":"disjoint-001/beeke-invalid-form.png"}],"disjoint-001/shaperone":[{"src":"disjoint-001/shaperone.png","crop":"disjoint-001/shaperone-form.png"},{"src":"disjoint-001/shaperone-valid.png","crop":"disjoint-001/shaperone-valid-form.png"},{"src":"disjoint-001/shaperone-invalid.png","crop":"disjoint-001/shaperone-invalid-form.png"}],"deactivated-001/mine":[{"src":"deactivated-001/mine.png","crop":"deactivated-001/mine-form.png"},{"src":"deactivated-001/mine-valid.png","crop":"deactivated-001/mine-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"deactivated-001/darmstadt":[{"src":"deactivated-001/darmstadt.png","crop":"deactivated-001/darmstadt-form.png"},{"src":"deactivated-001/darmstadt-valid.png","crop":"deactivated-001/darmstadt-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"deactivated-001/baseline":[{"src":"deactivated-001/baseline.png","crop":"deactivated-001/baseline-form.png"},{"src":"deactivated-001/baseline-valid.png","crop":"deactivated-001/baseline-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"deactivated-001/beeke":[{"src":"deactivated-001/beeke.png","crop":"deactivated-001/beeke-form.png"},{"src":"deactivated-001/beeke-valid.png","crop":"deactivated-001/beeke-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"deactivated-001/shaperone":[{"src":"deactivated-001/shaperone.png","crop":"deactivated-001/shaperone-form.png"},{"src":"deactivated-001/shaperone-valid.png","crop":"deactivated-001/shaperone-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"deactivated-002/mine":[{"src":"deactivated-002/mine.png","crop":"deactivated-002/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"deactivated-002/darmstadt":[{"src":"deactivated-002/darmstadt.png","crop":"deactivated-002/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"deactivated-002/baseline":[{"src":"deactivated-002/baseline.png","crop":"deactivated-002/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"deactivated-002/beeke":[{"src":"deactivated-002/beeke.png","crop":"deactivated-002/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"deactivated-002/shaperone":[{"src":"deactivated-002/shaperone.png","crop":"deactivated-002/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"note":"the test data has no invalid node for the root shape","failed":false}],"class-002/mine":[{"src":"class-002/mine.png","crop":"class-002/mine-form.png"},{"src":"class-002/mine-valid.png","crop":"class-002/mine-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"class-002/darmstadt":[{"src":"class-002/darmstadt.png","crop":"class-002/darmstadt-form.png"},{"src":"class-002/darmstadt-valid.png","crop":"class-002/darmstadt-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"class-002/baseline":[{"src":"class-002/baseline.png","crop":"class-002/baseline-form.png"},{"src":"class-002/baseline-valid.png","crop":"class-002/baseline-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"class-002/beeke":[{"src":"class-002/beeke.png","crop":"class-002/beeke-form.png"},{"src":"class-002/beeke-valid.png","crop":"class-002/beeke-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"class-002/shaperone":[{"src":"class-002/shaperone.png","crop":"class-002/shaperone-form.png"},{"src":"class-002/shaperone-valid.png","crop":"class-002/shaperone-valid-form.png"},{"note":"the test data has no invalid node for the root shape","failed":false}],"class-003/mine":[{"src":"class-003/mine.png","crop":"class-003/mine-form.png"},{"src":"class-003/mine-valid.png","crop":"class-003/mine-valid-form.png"},{"src":"class-003/mine-invalid.png","crop":"class-003/mine-invalid-form.png"}],"class-003/darmstadt":[{"src":"class-003/darmstadt.png","crop":"class-003/darmstadt-form.png"},{"src":"class-003/darmstadt-valid.png","crop":"class-003/darmstadt-valid-form.png"},{"src":"class-003/darmstadt-invalid.png","crop":"class-003/darmstadt-invalid-form.png"}],"class-003/baseline":[{"src":"class-003/baseline.png","crop":"class-003/baseline-form.png"},{"src":"class-003/baseline-valid.png","crop":"class-003/baseline-valid-form.png"},{"src":"class-003/baseline-invalid.png","crop":"class-003/baseline-invalid-form.png"}],"class-003/beeke":[{"src":"class-003/beeke.png","crop":"class-003/beeke-form.png"},{"src":"class-003/beeke-valid.png","crop":"class-003/beeke-valid-form.png"},{"src":"class-003/beeke-invalid.png","crop":"class-003/beeke-invalid-form.png"}],"class-003/shaperone":[{"src":"class-003/shaperone.png","crop":"class-003/shaperone-form.png"},{"src":"class-003/shaperone-valid.png","crop":"class-003/shaperone-valid-form.png"},{"src":"class-003/shaperone-invalid.png","crop":"class-003/shaperone-invalid-form.png"}],"path-inversePath-001/mine":[{"src":"path-inversePath-001/mine.png","crop":"path-inversePath-001/mine-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"path-inversePath-001/mine-invalid.png","crop":"path-inversePath-001/mine-invalid-form.png"}],"path-inversePath-001/darmstadt":[{"src":"path-inversePath-001/darmstadt.png","crop":"path-inversePath-001/darmstadt-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"path-inversePath-001/darmstadt-invalid.png","crop":"path-inversePath-001/darmstadt-invalid-form.png"}],"path-inversePath-001/baseline":[{"src":"path-inversePath-001/baseline.png","crop":"path-inversePath-001/baseline-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"path-inversePath-001/baseline-invalid.png","crop":"path-inversePath-001/baseline-invalid-form.png"}],"path-inversePath-001/beeke":[{"src":"path-inversePath-001/beeke.png","crop":"path-inversePath-001/beeke-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"path-inversePath-001/beeke-invalid.png","crop":"path-inversePath-001/beeke-invalid-form.png"}],"path-inversePath-001/shaperone":[{"src":"path-inversePath-001/shaperone.png","crop":"path-inversePath-001/shaperone-form.png"},{"note":"the test data has no valid node for the root shape","failed":false},{"src":"path-inversePath-001/shaperone-invalid.png","crop":"path-inversePath-001/shaperone-invalid-form.png"}],"order/mine":[{"src":"order/mine.png","crop":"order/mine-form.png"},{"src":"order/mine-valid.png","crop":"order/mine-valid-form.png"},{"src":"order/mine-invalid.png","crop":"order/mine-invalid-form.png"}],"order/darmstadt":[{"src":"order/darmstadt.png","crop":"order/darmstadt-form.png"},{"src":"order/darmstadt-valid.png","crop":"order/darmstadt-valid-form.png"},{"src":"order/darmstadt-invalid.png","crop":"order/darmstadt-invalid-form.png"}],"order/baseline":[{"src":"order/baseline.png","crop":"order/baseline-form.png"},{"src":"order/baseline-valid.png","crop":"order/baseline-valid-form.png"},{"src":"order/baseline-invalid.png","crop":"order/baseline-invalid-form.png"}],"order/beeke":[{"src":"order/beeke.png","crop":"order/beeke-form.png"},{"src":"order/beeke-valid.png","crop":"order/beeke-valid-form.png"},{"src":"order/beeke-invalid.png","crop":"order/beeke-invalid-form.png"}],"order/shaperone":[{"src":"order/shaperone.png","crop":"order/shaperone-form.png"},{"src":"order/shaperone-valid.png","crop":"order/shaperone-valid-form.png"},{"src":"order/shaperone-invalid.png","crop":"order/shaperone-invalid-form.png"}],"name/mine":[{"src":"name/mine.png","crop":"name/mine-form.png"},{"src":"name/mine-valid.png","crop":"name/mine-valid-form.png"},{"src":"name/mine-invalid.png","crop":"name/mine-invalid-form.png"}],"name/darmstadt":[{"src":"name/darmstadt.png","crop":"name/darmstadt-form.png"},{"src":"name/darmstadt-valid.png","crop":"name/darmstadt-valid-form.png"},{"src":"name/darmstadt-invalid.png","crop":"name/darmstadt-invalid-form.png"}],"name/baseline":[{"src":"name/baseline.png","crop":"name/baseline-form.png"},{"src":"name/baseline-valid.png","crop":"name/baseline-valid-form.png"},{"src":"name/baseline-invalid.png","crop":"name/baseline-invalid-form.png"}],"name/beeke":[{"src":"name/beeke.png","crop":"name/beeke-form.png"},{"src":"name/beeke-valid.png","crop":"name/beeke-valid-form.png"},{"src":"name/beeke-invalid.png","crop":"name/beeke-invalid-form.png"}],"name/shaperone":[{"src":"name/shaperone.png","crop":"name/shaperone-form.png"},{"src":"name/shaperone-valid.png","crop":"name/shaperone-valid-form.png"},{"src":"name/shaperone-invalid.png","crop":"name/shaperone-invalid-form.png"}],"defaultValue/mine":[{"src":"defaultValue/mine.png","crop":"defaultValue/mine-form.png"},{"src":"defaultValue/mine-valid.png","crop":"defaultValue/mine-valid-form.png"},{"src":"defaultValue/mine-invalid.png","crop":"defaultValue/mine-invalid-form.png"}],"defaultValue/darmstadt":[{"src":"defaultValue/darmstadt.png","crop":"defaultValue/darmstadt-form.png"},{"src":"defaultValue/darmstadt-valid.png","crop":"defaultValue/darmstadt-valid-form.png"},{"src":"defaultValue/darmstadt-invalid.png","crop":"defaultValue/darmstadt-invalid-form.png"}],"defaultValue/baseline":[{"src":"defaultValue/baseline.png","crop":"defaultValue/baseline-form.png"},{"src":"defaultValue/baseline-valid.png","crop":"defaultValue/baseline-valid-form.png"},{"src":"defaultValue/baseline-invalid.png","crop":"defaultValue/baseline-invalid-form.png"}],"defaultValue/beeke":[{"src":"defaultValue/beeke.png","crop":"defaultValue/beeke-form.png"},{"src":"defaultValue/beeke-valid.png","crop":"defaultValue/beeke-valid-form.png"},{"src":"defaultValue/beeke-invalid.png","crop":"defaultValue/beeke-invalid-form.png"}],"defaultValue/shaperone":[{"src":"defaultValue/shaperone.png","crop":"defaultValue/shaperone-form.png"},{"src":"defaultValue/shaperone-valid.png","crop":"defaultValue/shaperone-valid-form.png"},{"src":"defaultValue/shaperone-invalid.png","crop":"defaultValue/shaperone-invalid-form.png"}],"comment/mine":[{"src":"comment/mine.png","crop":"comment/mine-form.png"},{"src":"comment/mine-valid.png","crop":"comment/mine-valid-form.png"},{"src":"comment/mine-invalid.png","crop":"comment/mine-invalid-form.png"}],"comment/darmstadt":[{"src":"comment/darmstadt.png","crop":"comment/darmstadt-form.png"},{"src":"comment/darmstadt-valid.png","crop":"comment/darmstadt-valid-form.png"},{"src":"comment/darmstadt-invalid.png","crop":"comment/darmstadt-invalid-form.png"}],"comment/baseline":[{"src":"comment/baseline.png","crop":"comment/baseline-form.png"},{"src":"comment/baseline-valid.png","crop":"comment/baseline-valid-form.png"},{"src":"comment/baseline-invalid.png","crop":"comment/baseline-invalid-form.png"}],"comment/beeke":[{"src":"comment/beeke.png","crop":"comment/beeke-form.png"},{"src":"comment/beeke-valid.png","crop":"comment/beeke-valid-form.png"},{"src":"comment/beeke-invalid.png","crop":"comment/beeke-invalid-form.png"}],"comment/shaperone":[{"src":"comment/shaperone.png","crop":"comment/shaperone-form.png"},{"src":"comment/shaperone-valid.png","crop":"comment/shaperone-valid-form.png"},{"src":"comment/shaperone-invalid.png","crop":"comment/shaperone-invalid-form.png"}]}
+const CAPTIONS = {"minCount-001":["empty form","valid node (ValidResource)","invalid node (InvalidPerson)"],"maxCount-001":["empty form","valid node (ValidResource)","invalid node (InvalidPerson)"],"nodeKind-001":["empty form","valid node (InstanceWithBlankNode)","invalid node (InstanceWithBlankNodeAndIRI)"],"datatype-001":["empty form","valid node (ValidResource)","invalid node (InvalidResource1)"],"pattern-001":["empty form","valid node (ValidInstance1)","invalid node (InvalidInstance1)"],"in-001":["empty form","valid node (ValidInstance1)","invalid node (InvalidInstance1)"],"class-001":["empty form","valid node (John)","invalid node (Quokki)"],"property-class-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"property-001":["empty form","valid node (ValidPerson1)","invalid node (InvalidPerson1)"],"node-001":["empty form","valid node (Issue_2)","invalid node (Issue_1)"],"and-001":["empty form","valid node (ValidRectangle1)","invalid node (InvalidRectangle1)"],"or-001":["empty form","valid node (ValidRectangle1)","invalid node (InvalidRectangle1)"],"xone-001":["empty form","valid node (Bob)","invalid node (Dory)"],"not-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"path-alternativePath-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"message-001":["empty form","valid node","invalid node"],"targetClass-001":["empty form","valid node (ValidInstance1)","invalid node (InvalidInstance1)"],"targetSubjectsOf-001":["empty form","valid node (ValidInstance1)","invalid node (InvalidInstance1)"],"targetObjectsOf-001":["empty form","valid node","invalid node (InvalidResource1)"],"target-multipleTargets-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"class-001-adapted":["empty form","valid node (John)","invalid node (Quokki)"],"property-class-001-adapted":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"maxCount-001-adapted":["empty form","valid node (ValidResource)","invalid node (InvalidPerson)"],"message-001-adapted":["empty form","valid node","invalid node"],"minCount-001-adapted":["empty form","valid node (ValidResource)","invalid node (InvalidPerson)"],"not-001-adapted":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"path-alternativePath-001-adapted":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"xone-duplacate-shapes":["empty form","valid node","invalid node (s2)"],"uniqueLang-001":["empty form","valid node (ValidInstance1)","invalid node (InvalidInstance1)"],"uniqueLang-002":["empty form","valid node","invalid node"],"targetClassImplicit-001":["empty form","valid node (ValidInstance)","invalid node (InvalidInstance)"],"minLength-001":["empty form","valid node","invalid node"],"minInclusive-001":["empty form","valid node","invalid node"],"minInclusive-002":["empty form","valid node","invalid node"],"minInclusive-003":["empty form","valid node","invalid node"],"minExclusive-001":["empty form","valid node","invalid node"],"maxLength-001":["empty form","valid node","invalid node"],"maxInclusive-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"maxExclusive-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"lessThanOrEquals-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"lessThan-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"lessThan-002":["empty form","valid node","invalid node (InvalidInstance1)"],"languageIn-001":["empty form","valid node (Mountain)","invalid node (Berg)"],"hasValue-001":["empty form","valid node (ValidMalePerson1)","invalid node (InvalidMalePerson)"],"equals-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"disjoint-001":["empty form","valid node (ValidResource1)","invalid node (InvalidResource1)"],"deactivated-001":["empty form","valid node (InvalidResource)","invalid node"],"deactivated-002":["empty form","valid node","invalid node"],"class-002":["empty form","valid node (NamedInstance)","invalid node"],"class-003":["empty form","valid node (Joe)","invalid node (John)"],"path-inversePath-001":["empty form","valid node","invalid node (InvalidResource1)"],"order":["empty form","valid node (ValidPerson)","invalid node (InvalidPerson)"],"name":["empty form","valid node (ValidPerson)","invalid node (InvalidPerson)"],"defaultValue":["empty form","valid node (ValidPerson)","invalid node (InvalidPerson)"],"comment":["empty form","valid node (ValidPerson)","invalid node (InvalidPerson)"]}
+const FORMS = ["mine","darmstadt","baseline","beeke","shaperone"]
+const NAMES = {"mine":"prototype","darmstadt":"darmstadt","baseline":"baseline","beeke":"beeke","shaperone":"shaperone"}
+const STATES = ["empty","valid","invalid"]
+const EYE = "<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>", EYE_OFF = "<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M3 3l18 18\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>"
+const rowState = {}   // test -> state index
+const fullScreen = {} // test -> true: full-page screenshot, false: form crop
+const popup = document.getElementById('popup'), grid = document.getElementById('grid')
+let open = null       // popup: { test, form }
+
+const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem('shacl-comparison:' + k)) } catch { return null } },
+    set(k, v) { try { localStorage.setItem('shacl-comparison:' + k, JSON.stringify(v)) } catch {} },
+}
+
+function body(item, test, form) {
+    const src = fullScreen[test] === false ? item.crop || item.src : item.src
+    if (src) return '<img loading="lazy" src="' + src + '" alt="' + test + ', ' + NAMES[form] + ', ' + STATES[rowState[test]] + '">'
+    return '<p class="' + (item.failed ? 'error' : 'meta') + '">' + (item.failed ? 'capture failed: ' : '') + (item.note || 'no image') + '</p>'
+}
+function setRow(test, i) {
+    rowState[test] = (i + STATES.length) % STATES.length
+    for (const cell of document.querySelectorAll('.cell[data-test="' + test + '"]'))
+        cell.innerHTML = body(GALLERY[test + '/' + cell.dataset.form][rowState[test]], test, cell.dataset.form)
+    document.querySelectorAll('.rowstate[data-test="' + test + '"] button').forEach(b => b.classList.toggle('on', b.dataset.state === STATES[rowState[test]]))
+    document.querySelector('.shown[data-test="' + test + '"]').textContent = 'shown: ' + CAPTIONS[test][rowState[test]]
+    if (open && open.test === test) renderPopup()
+}
+function renderPopup() {
+    const { test, form } = open, item = GALLERY[test + '/' + form][rowState[test]]
+    document.getElementById('title').textContent = test + ' – ' + NAMES[form] + ' – ' + CAPTIONS[test][rowState[test]]
+    document.getElementById('view').innerHTML = body(item, test, form)
+    document.getElementById('links').innerHTML = item.src ? '<a href="' + (fullScreen[test] === false ? item.crop || item.src : item.src) + '" target="_blank">open image</a>' : ''
+}
+
+// Hidden form columns.
+const hidden = new Set(store.get('hidden') || [])
+function applyHidden() {
+    for (const f of FORMS) {
+        grid.classList.toggle('hide-' + f, hidden.has(f))
+        const b = document.querySelector('[data-toggle="' + f + '"]')
+        b.classList.toggle('off', hidden.has(f))
+        b.setAttribute('aria-pressed', String(!hidden.has(f)))
+        b.innerHTML = (hidden.has(f) ? EYE_OFF : EYE) + NAMES[f]
+        b.title = hidden.has(f) ? 'show column' : 'hide column'
+    }
+    store.set('hidden', [...hidden])
+}
+const toggle = f => { hidden.has(f) ? hidden.delete(f) : hidden.add(f); applyHidden() }
+
+// Resizable test column.
+const testcol = document.querySelector('th.testcol'), grip = testcol.querySelector('.grip')
+const width = store.get('testcol-width')
+if (width) testcol.style.width = width + 'px'
+grip.addEventListener('pointerdown', e => {
+    e.preventDefault()
+    grip.setPointerCapture(e.pointerId); grip.classList.add('drag')
+    const startX = e.clientX, startW = testcol.getBoundingClientRect().width
+    const move = ev => { testcol.style.width = Math.max(140, startW + ev.clientX - startX) + 'px' }
+    const up = () => {
+        grip.classList.remove('drag'); grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up)
+        store.set('testcol-width', Math.round(testcol.getBoundingClientRect().width))
+    }
+    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up)
+})
+grip.addEventListener('dblclick', () => { testcol.style.width = ''; store.set('testcol-width', null) })
+
+for (const test of Object.keys(CAPTIONS)) setRow(test, 0)
+applyHidden()
+document.addEventListener('click', e => {
+    const t = e.target
+    const hide = t.closest('[data-hide]'), tog = t.closest('[data-toggle]')
+    if (hide) return toggle(hide.dataset.hide)
+    if (tog) return toggle(tog.dataset.toggle)
+    const cell = t.closest('.cell')
+    if (t.tagName === 'IMG' && cell) { open = { test: cell.dataset.test, form: cell.dataset.form }; renderPopup(); return popup.showModal() }
+    if (t.dataset.full) { fullScreen[t.dataset.full] = t.checked; return setRow(t.dataset.full, rowState[t.dataset.full]) }
+    if (t.dataset.state && t.closest('.rowstate')) return setRow(t.closest('.rowstate').dataset.test, STATES.indexOf(t.dataset.state))
+    if (t === popup) return popup.close()   // click on the backdrop
+})
+document.getElementById('prev').onclick = () => setRow(open.test, rowState[open.test] - 1)
+document.getElementById('next').onclick = () => setRow(open.test, rowState[open.test] + 1)
+document.getElementById('close').onclick = () => popup.close()
+popup.addEventListener('close', () => { open = null })
+document.addEventListener('keydown', e => {
+    if (!popup.open) return
+    if (e.key === 'ArrowLeft') setRow(open.test, rowState[open.test] - 1)
+    if (e.key === 'ArrowRight') setRow(open.test, rowState[open.test] + 1)
+})
+</script></body></html>
