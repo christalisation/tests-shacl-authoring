@@ -1,0 +1,39 @@
+# from basis-mulipleProperties with severties
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Person ;
+  sh:property ex:PersonFirstNameShape, ex:PersonLastNameShape, ex:PersonBirthPlaceShape ;
+.
+ex:PersonNicktNameShape
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+  sh:severity sh:Info ;
+.
+ex:PersonFirstNameShape
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+  sh:severity sh:Warning ;
+.
+ex:PersonLastNameShape
+  sh:path ex:lastName ;
+  sh:datatype xsd:string ;
+  sh:severity sh:Violation ;
+.
+# sh:Violation is the default if sh:severity is unspecified.
+ex:PersonBirthPlaceShape
+  sh:path ex:birthPlace ;
+  sh:datatype xsd:string ;
+.
+
+# ex:ValidResource
+#   rdf:type ex:Person ;
+#   ex:firstName "John" ;
+#   ex:lastName "von Neumann" ;
+#   ex:birthPlace "Hungary" ;
+# .

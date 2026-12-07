@@ -1,0 +1,31 @@
+# basis-03 with one node shape targeting two classes
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+.
+ex:Student
+  rdf:type rdfs:Class ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Person, ex:Student ;
+  sh:property ex:PersonPropertyShape ;
+.
+ex:PersonPropertyShape
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+.
+
+# ex:ValidResource
+#   rdf:type ex:Person ;
+#   ex:firstName "John" ;
+# .
+# ex:ValidResource2
+#   rdf:type ex:Student ;
+#   ex:firstName "Jane" ;
+# .

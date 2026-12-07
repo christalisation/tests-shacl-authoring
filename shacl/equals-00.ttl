@@ -1,0 +1,36 @@
+# basis-03 with sh:equals
+# controlled change: a second property shape (ex:nickName) to be able to enter the second value
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Person ;
+  sh:property ex:PersonPropertyShape, ex:PersonNickNameShape ;
+.
+ex:PersonPropertyShape
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+  sh:equals ex:nickName ;
+.
+ex:PersonNickNameShape
+  sh:path ex:nickName ;
+  sh:datatype xsd:string ;
+.
+
+# ex:ValidResource
+#   rdf:type ex:Person ;
+#   ex:firstName "John" ;
+#   ex:nickName "John" ;
+# .
+# ex:InvalidResource
+#   rdf:type ex:Person ;
+#   ex:firstName "John" ;
+#   ex:nickName "Johnny" ;
+# .

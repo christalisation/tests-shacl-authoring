@@ -1,0 +1,22 @@
+# sh:class on PropertyShape
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:ClassExampleShape 
+    a sh:NodeShape ; 
+    sh:targetClass ex:Person ;
+    sh:property [ 
+        sh:name "Address" ;
+        sh:description "The person's address" ;
+        sh:message "Expect address to be of class ex:PostalAddress";
+        sh:path ex:address ; 
+        sh:class ex:PostalAddress ;
+    ] .
+
+# ex:Bob 
+#   ex:address [ 
+#       a ex:PostalAddress 
+#   ] .

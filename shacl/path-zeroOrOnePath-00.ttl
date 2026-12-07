@@ -1,0 +1,29 @@
+# basis-03 with sh:zeroOrOnePath instead of a predicate path
+# controlled change: sh:nodeKind sh:IRI instead of sh:datatype (the value of the path is a resource, not a literal)
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Person ;
+  sh:property ex:PersonPropertyShape ;
+.
+ex:PersonPropertyShape
+  sh:path [ sh:zeroOrOnePath ex:knows ] ;
+  sh:nodeKind sh:IRI ;
+.
+
+# ex:ValidResource
+#   rdf:type ex:Person ;
+#   ex:knows ex:Friend1 ;
+# .
+# ex:InvalidResource
+#   rdf:type ex:Person ;
+#   ex:knows [] ;
+# .

@@ -1,0 +1,41 @@
+# datatype-00
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <http://example.org/authoring-test/#> .
+
+ex:PersonFormShape
+	a sh:NodeShape ;
+	sh:property [
+		sh:path ex:firstName ;
+		sh:name "first name" ;
+		sh:description "The person's given name(s)" ;
+        sh:datatype xsd:string ;
+	] ;
+	sh:property [
+		sh:path ex:dateOfBirth ;
+		sh:name "Date of birth" ;
+		sh:description "The person's date of birth" ;
+        sh:datatype xsd:date ;
+	] ;
+	sh:property [
+		sh:path ex:locality ;
+		sh:name "locality" ;
+		sh:description "The suburb, city or town of the address" ;
+        sh:datatype rdf:langString ;
+	] ;
+	sh:property [
+		sh:path ex:postalCode ;
+		sh:name "postal code" ;
+		sh:name "zip code"@en-US ;
+		sh:description "The postal code of the locality" ;
+        sh:datatype xsd:integer ;
+	] .
+
+# ex:ValidResource
+#   ex:firstName  "John"^^xsd:string ;
+#   ex:dateofbirth "2026-12-07"^^xsd:date;
+#   ex:locality "Liege";
+#   ex:postalCode 4000
+# .

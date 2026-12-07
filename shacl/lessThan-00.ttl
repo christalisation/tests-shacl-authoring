@@ -1,0 +1,33 @@
+# basis-03 with sh:lessThan
+# controlled change: sh:path ex:age (xsd:integer) and a second property shape (ex:retirementAge) for the second value
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Worker ;
+  sh:property ex:WorkerPropertyShape, ex:RetirementAgeShape ;
+.
+ex:WorkerPropertyShape
+  sh:path ex:age ;
+  sh:datatype xsd:integer ;
+  sh:lessThanOrEquals ex:retirementAge ;
+.
+ex:RetirementAgeShape
+  sh:path ex:retirementAge ;
+  sh:datatype xsd:integer ;
+.
+
+# ex:ValidResource
+#   rdf:type ex:Worker ;
+#   ex:age 30 ;
+#   ex:retirementAge 65 ;
+# .
+# ex:InvalidResource
+#   rdf:type ex:Worker ;
+#   ex:age 70 ;
+#   ex:retirementAge 65 ;
+# .

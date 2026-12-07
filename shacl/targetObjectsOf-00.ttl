@@ -1,0 +1,20 @@
+# basis-03 with sh:targetObjectsOf instead of sh:targetClass (the focus nodes are the objects of ex:knows)
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetObjectsOf ex:knows ;
+  sh:property ex:PersonPropertyShape ;
+.
+ex:PersonPropertyShape
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+.
+
+# ex:Alice
+#   ex:knows [ex:firstName "John"] ;
+# .

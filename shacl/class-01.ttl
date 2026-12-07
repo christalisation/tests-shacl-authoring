@@ -1,0 +1,32 @@
+# sh:class on the node shape
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+.
+ex:Employee
+  rdf:type rdfs:Class ;
+.
+ex:EmployeeShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Employee ;
+  sh:class ex:Person ;
+  sh:property ex:PersonPropertyShape ;
+.
+ex:PersonPropertyShape
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+.
+
+# ex:ValidResource
+#   rdf:type ex:Employee, ex:Person ;
+#   ex:firstName "John" ;
+# .
+# ex:InvalidResource
+#   rdf:type ex:Employee ;
+#   ex:firstName "John" ;
+# .

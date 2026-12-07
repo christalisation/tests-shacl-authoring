@@ -1,0 +1,18 @@
+# basis-00 wrapped in a Node shape
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix ex: <http://example.org/authoring-test/#> .
+
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Person ;
+  sh:property ex:PersonPropertyShape ;
+.
+ex:PersonPropertyShape
+  sh:path ex:firstName ;
+.
+
+# ex:ValidResource
+#   rdf:type ex:Person ;
+#   ex:firstName "John" .

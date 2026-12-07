@@ -28,11 +28,11 @@ ex:PersonShape-firstName
   sh:datatype xsd:string ;
   sh:minCount 1 ;
 .
-# ex:ValidResource
-#   rdf:type ex:Person ;
-#   ex:firstName "John" ;
-#   rdfs:label "Valid resource" ;
-# .
+ex:ValidResource
+  rdf:type ex:Person ;
+  ex:firstName "John" ;
+  rdfs:label "Valid resource" ;
+.
 # <>
 #   rdf:type mf:Manifest ;
 #   mf:entries (

@@ -1,0 +1,25 @@
+# basis-03 with 1 sh:description
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Person ;
+  sh:property ex:PersonPropertiesShape ;
+.
+ex:PersonPropertiesShape
+  sh:description "Given name of the person, used to address them.";
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+.
+
+# ex:ValidPerson
+#   rdf:type ex:Person ;
+#   ex:firstName "John" ;
+# .

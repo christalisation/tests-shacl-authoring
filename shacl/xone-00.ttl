@@ -1,0 +1,40 @@
+# basis-03 with sh:xone, same two branches and same values as or-00 (A: starts with J, B: at most 4 characters)
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Person ;
+  sh:property ex:PersonPropertyShape ;
+.
+ex:PersonPropertyShape
+  sh:path ex:firstName ;
+  sh:datatype xsd:string ;
+  sh:xone (
+    [ sh:pattern "^J" ]
+    [ sh:maxLength 4 ]
+  ) ;
+.
+
+# ex:ValidResource
+#   rdf:type ex:Person ;
+#   ex:firstName "Jonathan" ;
+# .
+# ex:ValidResource2
+#   rdf:type ex:Person ;
+#   ex:firstName "Bob" ;
+# .
+# ex:InvalidResource
+#   rdf:type ex:Person ;
+#   ex:firstName "John" ;
+# .
+# ex:InvalidResource2
+#   rdf:type ex:Person ;
+#   ex:firstName "Alexandra" ;
+# .
