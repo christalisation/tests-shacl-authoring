@@ -1,4 +1,5 @@
-# basis-03 with sh:pattern and sh:flags (the flag "i" makes the pattern case-insensitive)
+# pattern with sh:flags
+# from basis-04 with sh:pattern and sh:flags 
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -14,10 +15,12 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape ;
 .
 ex:PersonPropertyShape
+  sh:name "first name" ;
+  sh:description "The person's given name(s)" ;
   sh:path ex:firstName ;
   sh:datatype xsd:string ;
   sh:pattern "^john$" ;
-  sh:flags "i" ;
+  sh:flags "i" ; # the flag "i" makes the pattern case-insensitive
 .
 
 # ex:ValidResource
