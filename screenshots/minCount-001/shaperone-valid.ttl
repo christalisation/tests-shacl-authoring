@@ -1,0 +1,2 @@
+<http://datashapes.org/sh/tests/core/property/minCount-001.test#ValidResource> a <http://datashapes.org/sh/tests/core/property/minCount-001.test#Person> ;
+	<http://datashapes.org/sh/tests/core/property/minCount-001.test#firstName> "John" .

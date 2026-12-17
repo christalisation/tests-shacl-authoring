@@ -1,0 +1,11 @@
+@prefix dash: <http://datashapes.org/dash#>.
+@prefix editorjs: <https://editorjs.io/>.
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.
+@prefix schema: <https://schema.org/>.
+@prefix sh: <http://www.w3.org/ns/shacl#>.
+@prefix shFrm: <https://github.com/danielbeeke/shacl-form/ontology#>.
+@prefix shn: <https://schemas.link/shacl-next#>.
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
+
+ <http://datashapes.org/sh/tests/core/property/minCount-001.test#firstName> "John"^^rdf:langString.
