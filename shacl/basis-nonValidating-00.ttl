@@ -1,4 +1,5 @@
-# from basis-nonValidating
+# basis-nonValidating-00
+# with sh:name, description, group and order.
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -12,8 +13,7 @@ ex:PersonFormShape
 		sh:name "first name" ;
 		sh:description "The person's given name(s)" ;
 		sh:order 0 ;
-		sh:group ex:NameGroup ;
-		sh:datatype 
+		sh:group ex:NameGroup 
 	] ;
 	sh:property [
 		sh:path ex:lastName ;

@@ -1,5 +1,6 @@
-# basis-03 with sh:node on the property shape
-# controlled change: sh:path ex:address (a resource, no sh:datatype) and the node shape ex:AddressShape
+# node-00
+# basis-04 with sh:node on the property shape
+# controlled change: sh:path ex:address (a resource, no sh:datatype) and the node shape ex:AddressShape (with min and maxCount)
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -15,17 +16,23 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape ;
 .
 ex:PersonPropertyShape
+  sh:name "address" ;
+  sh:description "The person's address" ;
   sh:path ex:address ;
   sh:node ex:AddressShape ;
+  sh:minCount 1 ;
+  sh:maxCount 1 ;
 .
 ex:AddressShape
   rdf:type sh:NodeShape ;
-  sh:property ex:AddressCityShape ;
-.
-ex:AddressCityShape
-  sh:path ex:city ;
-  sh:datatype xsd:string ;
-  sh:minCount 1 ;
+  sh:property [
+    sh:name "city" ;
+    sh:description "The city of the address" ;
+    sh:path ex:city ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ]
 .
 
 # ex:ValidResource

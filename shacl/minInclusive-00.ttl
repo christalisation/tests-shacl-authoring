@@ -1,5 +1,6 @@
-# basis-03 with sh:minInclusive (the valid and the invalid values sit on the boundary)
-# controlled change: sh:path ex:age and sh:datatype xsd:integer instead of ex:firstName / xsd:string
+# minInclusive-00
+# basis-04 with sh:minInclusive
+# controlled change: sh:datatype xsd:integer instead of xsd:string
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -15,11 +16,15 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape ;
 .
 ex:PersonPropertyShape
+  sh:name "age" ;
+  sh:description "The person's age in years" ;
   sh:path ex:age ;
   sh:datatype xsd:integer ;
   sh:minInclusive 18 ;
 .
 
+# For tests: the valid and the invalid values sit on the boundary.
+#
 # ex:ValidResource
 #   rdf:type ex:Person ;
 #   ex:age 18 ;

@@ -1,3 +1,4 @@
+# basis-04.ttl
 # Basis with non validating property shape caracteristics
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -14,9 +15,8 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape ;
 .
 ex:PersonPropertyShape
-	sh:name "first name" ;
+  sh:name "first name" ;
   sh:description "The person's given name(s)" ;
-	sh:message "Expect first name to be a string";
   sh:path ex:firstName ;
   sh:datatype xsd:string ;
 .

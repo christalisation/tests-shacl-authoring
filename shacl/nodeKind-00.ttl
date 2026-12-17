@@ -1,3 +1,4 @@
+# nodeKind-00
 # sh:nodeKind over Property Shape
 # Test of the six possible instances of the values of sh:nodeKind in a shape can be. 
 @prefix dash: <http://datashapes.org/dash#> .
@@ -18,26 +19,32 @@ ex:ShapeWithBlankNode
   rdf:type sh:NodeShape ;
   #sh:property _:b38619 ;
   sh:property [
+    sh:name "BlankNode";
     sh:path ex:BlankNodeProperty ;
     sh:nodeKind sh:BlankNode 
   ];
   sh:property [
+    sh:name "BlankNode or IRI";
     sh:path ex:BlankNodeOrIRIProperty ;
     sh:nodeKind sh:BlankNodeOrIRI 
   ];
   sh:property [
+    sh:name "BlankNode or Litteral";
     sh:path ex:BlankNodeOrLiteralProperty ;
     sh:nodeKind sh:BlankNodeOrLiteral 
   ];
   sh:property [
+    sh:name "IRI";
     sh:path ex:IRIProperty ;
     sh:nodeKind sh:IRI 
   ];
   sh:property [
+    sh:name "IRI or Litteral";
     sh:path ex:IRIOrLiteralProperty ;
     sh:nodeKind sh:IRIOrLiteral 
   ];
   sh:property [
+    sh:name "Litteral";
     sh:path ex:LiteralProperty ;
     sh:nodeKind sh:Literal 
   ];

@@ -1,4 +1,5 @@
-# basis-03 with sh:lessThanOrEquals (the valid values sit on the boundary)
+# LessThanOrEquals-00
+# basis-04 with sh:lessThanOrEquals (the valid values sit on the boundary)
 # controlled change: sh:path ex:age (xsd:integer) and a second property shape (ex:retirementAge) for the second value
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -12,11 +13,15 @@ ex:PersonShape
   sh:property ex:WorkerPropertyShape, ex:RetirementAgeShape ;
 .
 ex:WorkerPropertyShape
+  sh:name "age" ;
+  sh:description "The person's age in years" ;
   sh:path ex:age ;
   sh:datatype xsd:integer ;
   sh:lessThanOrEquals ex:retirementAge ;
 .
 ex:RetirementAgeShape
+  sh:name "retirement age" ;
+  sh:description "The age at which the person retires" ;
   sh:path ex:retirementAge ;
   sh:datatype xsd:integer ;
 .

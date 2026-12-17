@@ -1,4 +1,4 @@
-# basis-03 with a second node shape (two root shapes, no way to tell which one is the root)
+# basis-04 with a second node shape (two root shapes, no way to tell which one is the root)
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -17,6 +17,8 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape ;
 .
 ex:PersonPropertyShape
+  sh:name "first name" ;
+  sh:description "The person's given name(s)" ;
   sh:path ex:firstName ;
   sh:datatype xsd:string ;
 .
@@ -26,6 +28,8 @@ ex:OrganisationShape
   sh:property ex:OrganisationPropertyShape ;
 .
 ex:OrganisationPropertyShape
+  sh:name "legal name" ;
+  sh:description "The legal name of the organisation" ;
   sh:path ex:legalName ;
   sh:datatype xsd:string ;
 .

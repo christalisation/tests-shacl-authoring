@@ -1,4 +1,5 @@
 # maxCount-00
+# basis-03 with sh:maxCount 1
 @prefix dash: <http://datashapes.org/dash#> .
 @prefix ex: <http://datashapes.org/sh/tests/core/property/minCount-001.test#> .
 @prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .

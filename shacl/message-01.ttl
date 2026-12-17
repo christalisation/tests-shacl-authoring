@@ -1,4 +1,5 @@
-# Equivalent to basis-02 (ex:Person explicity typed class)
+# message-01
+# from basis-03 with sh:message in property shape
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .

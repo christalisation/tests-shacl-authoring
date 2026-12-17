@@ -1,4 +1,6 @@
-# basis-03 with sh:and
+# and-01
+# basis-04 with sh:and 
+# controlled change: added sh:minCount and sh:maxCount
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -11,14 +13,11 @@ ex:Person
 ex:PersonShape
   rdf:type sh:NodeShape ;
   sh:targetClass ex:Person ;
-  sh:property ex:PersonPropertyShape ;
-.
-ex:PersonPropertyShape
-  sh:path ex:firstName ;
-  sh:datatype xsd:string ;
   sh:and (
       [
         sh:property [
+            sh:name "first name" ;
+            sh:description "The person's given name(s)" ;
             sh:path ex:firstName ;
             sh:datatype xsd:string ;
             sh:minCount 1 ;
@@ -26,6 +25,8 @@ ex:PersonPropertyShape
       ]
       [
         sh:property [
+            sh:name "last name" ;
+            sh:description "The person's given last name(s)" ;
             sh:path ex:lastName ;
             sh:datatype xsd:string ;
             sh:minCount 1 ;

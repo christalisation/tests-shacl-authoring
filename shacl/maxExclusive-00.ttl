@@ -1,4 +1,5 @@
-# basis-03 with sh:maxExclusive (the valid and the invalid values sit on the boundary)
+# maxExclusive-00
+# basis-04 with sh:maxExclusive (the valid and the invalid values sit on the boundary)
 # controlled change: sh:path ex:age and sh:datatype xsd:integer instead of ex:firstName / xsd:string
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -15,6 +16,8 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape ;
 .
 ex:PersonPropertyShape
+  sh:name "age" ;
+  sh:description "The person's age in years" ;
   sh:path ex:age ;
   sh:datatype xsd:integer ;
   sh:maxExclusive 120 ;

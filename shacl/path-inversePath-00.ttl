@@ -1,4 +1,4 @@
-# basis-03 with sh:inversePath instead of a predicate path
+# basis-04 with sh:inversePath instead of a predicate path
 # controlled change: sh:nodeKind sh:IRI instead of sh:datatype (since the value of the path is a resource, cannot be a literal)
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -15,6 +15,8 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape ;
 .
 ex:PersonPropertyShape
+  sh:name "parent" ;
+  sh:description "A parent of the person" ;
   sh:path [ sh:inversePath ex:parentOf ] ;
   sh:nodeKind sh:IRI ;
 .

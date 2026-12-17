@@ -1,3 +1,4 @@
+# group-order-00.ttl
 # from basis-mulipleProperties shape with sh:PropertyGroup and sh:order of groups.
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .

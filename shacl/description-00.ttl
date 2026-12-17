@@ -1,3 +1,4 @@
+# description-00
 # basis-03 with 1 sh:description
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .

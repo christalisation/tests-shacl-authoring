@@ -1,3 +1,4 @@
+# basis-multiple-00
 # from basis-02 shape with several Property shapes 
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .

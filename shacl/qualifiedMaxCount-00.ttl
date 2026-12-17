@@ -1,4 +1,4 @@
-# basis-03 with sh:qualifiedValueShape and sh:qualifiedMaxCount
+# basis-04 with sh:qualifiedValueShape and sh:qualifiedMaxCount
 # controlled change: sh:path ex:phone; qualified value shape = a phone number starting with +32
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -15,6 +15,8 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape ;
 .
 ex:PersonPropertyShape
+  sh:name "phone" ;
+  sh:description "A phone number of the person" ;
   sh:path ex:phone ;
   sh:datatype xsd:string ;
   sh:qualifiedValueShape [ sh:pattern "^\\+32" ] ;

@@ -1,4 +1,4 @@
-# from basis-03 with sh:defaultValue on three datatypes (string, integer, boolean)
+# from basis-04 with sh:defaultValue on three datatypes (string, integer, boolean)
 # controlled change: two more property shapes (ex:age, ex:active) to have typed defaults
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -15,16 +15,22 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape, ex:PersonAgeShape, ex:PersonActiveShape ;
 .
 ex:PersonPropertyShape
+  sh:name "first name" ;
+  sh:description "The person's given name(s)" ;
   sh:path ex:firstName ;
   sh:datatype xsd:string ;
   sh:defaultValue "John" ;
 .
 ex:PersonAgeShape
+  sh:name "age" ;
+  sh:description "The person's age in years" ;
   sh:path ex:age ;
   sh:datatype xsd:integer ;
   sh:defaultValue 18 ;
 .
 ex:PersonActiveShape
+  sh:name "active" ;
+  sh:description "Whether the person is active" ;
   sh:path ex:active ;
   sh:datatype xsd:boolean ;
   sh:defaultValue true ;

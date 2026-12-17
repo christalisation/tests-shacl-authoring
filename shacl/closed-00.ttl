@@ -1,4 +1,4 @@
-# basis-03 with sh:closed on the node shape
+# basis-04 with sh:closed on the node shape
 # controlled change: sh:ignoredProperties ( rdf:type ), otherwise no node type could ever be valid
 @prefix ex: <http://example.org/authoring-test/#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -17,6 +17,8 @@ ex:PersonShape
   sh:property ex:PersonPropertyShape ;
 .
 ex:PersonPropertyShape
+  sh:name "first name" ;
+  sh:description "The person's given name(s)" ;
   sh:path ex:firstName ;
   sh:datatype xsd:string ;
 .
