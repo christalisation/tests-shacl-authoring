@@ -1,0 +1,27 @@
+# in-00
+# basis-04 with sh:in list of integers
+@prefix ex: <http://example.org/authoring-test/#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:Person
+  rdf:type rdfs:Class ;
+.
+ex:PersonShape
+  rdf:type sh:NodeShape ;
+  sh:targetClass ex:Person ;
+  sh:property ex:RetirementAgeShape ;
+.
+ex:RetirementAgeShape
+  sh:name "retirement age" ;
+  sh:description "The age at which the person retires" ;
+  sh:path ex:retirementAge ;
+  sh:datatype xsd:integer ;
+  sh:in ( 45 60 65 ) ;
+.
+
+# ex:ValidResource
+#   rdf:type ex:Person ;
+#   ex:retirementAge 65 .
