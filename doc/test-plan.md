@@ -227,3 +227,15 @@ conform, the invalid nodes violate (38 files, 0 mismatch). This checks the data,
 Not drafted: `qualifiedValueShapesDisjoint`, `sh:flags` beyond `pattern-01`, tests of the RDF/RDFS/XSD terms (TODO line "SHACL vocab").
 
 **Defects found in the author's files** (read-only check with rdflib/pyshacl, 2026-12-07; files not modified): see the TODO list.
+
+## 8. Basis changed to `basis-04` (decision of the author, 2026-12-07)
+
+The tests derived from `basis-03` are now derived from `basis-04` = `basis-03` + `sh:name` and `sh:description` on the property shape
+(non-validating, family C0). **`sh:message` is not in the basis**: checked with pyshacl, a `sh:message` on a shape replaces the default
+message of every violation of that shape, so it would hide the message of the constraint under test in task 2. It stays in `message-00/01`.
+- Converted: 43 files whose header said `basis-03` (header now says `basis-04`; `sh:name`/`sh:description` added to each property shape
+  referenced by a `sh:property`, wording derived from the path, e.g. `ex:age` gives "age" / "The person's age in years"). Not converted:
+  `name-00/01` and `description-00/01` (they test those elements) and the files that did not name `basis-03`.
+- `basis-04.ttl` itself: `sh:message` line removed, tab indentation replaced by spaces.
+- Not touched: `class-01` (its own `sh:message` hides the `sh:class` message; to decide), `class-00` and the other files without `basis-03`.
+- Check: rdflib + pyshacl on the 83 two-digit files before and after the conversion gave identical results (same 12 files with an open problem).
